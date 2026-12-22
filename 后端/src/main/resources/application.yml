@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: zhixing-gradebook
+  datasource:
+    url: jdbc:h2:mem:gradebook;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      maximum-pool-size: 12
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      continue-on-error: false
+
+app:
+  token-secret: ${APP_TOKEN_SECRET:zhixing-gradebook-local-demo-secret-change-me-2026}
+  token-ttl-hours: ${APP_TOKEN_TTL_HOURS:8}
+  cors-origins: ${APP_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173}
+
+logging:
+  level:
+    root: INFO
+    org.springframework.jdbc.core: WARN
+    com.zaxxer.hikari: WARN

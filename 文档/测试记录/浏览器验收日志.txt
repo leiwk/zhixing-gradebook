@@ -1,0 +1,26 @@
+PAGE[admin] /offerings -> 教学班管理
+PAGE[admin] /analytics -> 成绩分析
+PAGE[admin] /base/majors -> 专业管理
+PAGE[admin] /base/classes -> 班级管理
+PAGE[admin] /base/students -> 学生管理
+PAGE[admin] /base/teachers -> 教师管理
+PAGE[admin] /base/courses -> 课程管理
+PAGE[admin] /base/semesters -> 学期管理
+PAGE[admin] /system/users -> 用户管理
+PAGE[admin] /system/logs -> 操作日志
+CRUD[admin] 新建专业成功，列表已出现“课程设计测试专业”
+CRUD[admin] 删除测试专业后残留行数=0
+OK[admin] 无浏览器控制台错误
+TEACHER 打开草稿教学班 #83，成绩表行数=12
+TEACHER 补录空白分数输入框 12 个；脏状态标记=1
+TEACHER 保存草稿成功；已显示“已保存”；成功提示=成绩草稿已保存，总评成绩已按课程权重自动重算
+TEACHER 提交审核成功，页面状态变为待审核
+OK[teacher] 无浏览器控制台错误
+ACADEMIC 审核通过并发布成功
+ANALYTICS 趋势图节点=6，课程表行数=8
+OK[academic] 无浏览器控制台错误
+STUDENT 成绩单学期块=0；课表课程卡=4
+OK[student] 无浏览器控制台错误
+MOBILE dashboard overflow={"inner":390,"doc":390,"body":390}
+MOBILE transcript overflow={"inner":390,"doc":390,"body":390}
+OK[mobile] 无浏览器控制台错误

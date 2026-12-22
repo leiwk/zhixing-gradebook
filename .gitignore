@@ -1,0 +1,23 @@
+# 构建产物与依赖
+**/target/
+**/node_modules/
+**/dist/
+*.log
+
+# IDE / 系统垃圾文件
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 运行时配置与本地数据
+.env
+*.pid
+**/data/
+
+# 本地开发工具与提交压缩包（源代码仍完整保存在仓库中）
+开发工具/
+提交材料/*.zip
+文档/报告缓存/
+文档/答辩缓存/

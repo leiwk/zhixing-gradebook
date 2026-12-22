@@ -1,0 +1,59 @@
+{
+  "counts": {
+    "majors": 4,
+    "classes": 12,
+    "students": 144,
+    "teachers": 18,
+    "courses": 45,
+    "semesters": 3,
+    "users": 164,
+    "offerings": 112,
+    "enrollments": 1344,
+    "grades": 1344,
+    "logs": 34
+  },
+  "offering_status_all": {
+    "PUBLISHED": 82,
+    "DRAFT": 18,
+    "SUBMITTED": 12
+  },
+  "offering_status_current": {
+    "DRAFT": 18,
+    "SUBMITTED": 12,
+    "PUBLISHED": 18
+  },
+  "current_semester": "2026-2027学年第一学期",
+  "teachers_with_all_three_statuses": [
+    "T2005",
+    "T2013",
+    "T2017"
+  ],
+  "suggested_demo_teacher": "T2005",
+  "suggested_demo_student": "2025010101",
+  "suggested_demo_student_name": "林俊杰",
+  "demo_student_current_courses": [
+    {
+      "course": "软件测试与质量保证",
+      "status": "PUBLISHED",
+      "total": 84.1
+    },
+    {
+      "course": "软件项目管理",
+      "status": "PUBLISHED",
+      "total": 80.0
+    },
+    {
+      "course": "企业级应用开发实践",
+      "status": "SUBMITTED",
+      "total": 79.2
+    },
+    {
+      "course": "程序设计基础（Python）",
+      "status": "PUBLISHED",
+      "total": 69.6
+    }
+  ],
+  "score_average_all_generated": 78.62,
+  "score_fail_count_all_generated": 40,
+  "special_notes": "教师 T2005 拥有草稿（已录入一半）、待审核、已发布三种状态的教学班；演示学生可在当前学期查看已发布成绩和完整成绩单。"
+}

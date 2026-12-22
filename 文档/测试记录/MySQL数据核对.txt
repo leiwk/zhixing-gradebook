@@ -1,0 +1,21 @@
+﻿知行成绩 · MySQL 8.0.46 数据脚本导入核对
+测试日期：2026-12-21
+数据库：zhixing_grade（utf8mb4 / utf8mb4_unicode_ci）
+执行脚本：数据库/建表语句.sql、数据库/测试数据.sql（均退出码 0）
+
+users                164
+majors               4
+class_groups         12
+students             144
+teachers             18
+courses              45
+semesters            3
+teaching_classes     112
+enrollments          1344
+grades               1344
+operation_logs       34
+
+教学班状态：PUBLISHED 82 / SUBMITTED 12 / DRAFT 18
+当前学期（2026-2027-1）：教学班 48（PUBLISHED 18 / SUBMITTED 12 / DRAFT 18）
+有总评的成绩：1230 条；不及格：40 条；全库平均分：78.62；全库及格率：96.75%
+当前学期已发布有效成绩：216 条；平均分 79.20；及格率 96.30%；不及格 8 人次；学业预警 7 人

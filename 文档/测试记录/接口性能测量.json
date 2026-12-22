@@ -1,0 +1,9 @@
+{
+  "说明": "本机开发模式实测：Windows 11、JDK 21、H2 内存库、种子数据全量载入；每项先预热 1 次，再连续请求 8 次，取中位数。仅用于课程设计性能观察，不代表生产环境 SLA。",
+  "管理员登录(POST /auth/login)": {"runs": 8, "minMs": 24.97, "medianMs": 26.43, "maxMs": 27.66, "avgMs": 26.36},
+  "工作台(GET /dashboard)": {"runs": 8, "minMs": 10.18, "medianMs": 12.90, "maxMs": 25.91, "avgMs": 14.93},
+  "教学班分页(GET /teaching-classes)": {"runs": 8, "minMs": 2.45, "medianMs": 3.29, "maxMs": 9.77, "avgMs": 4.13},
+  "成绩分析(GET /analytics/overview)": {"runs": 8, "minMs": 3.33, "medianMs": 4.12, "maxMs": 5.92, "avgMs": 4.29},
+  "操作日志分页(GET /logs)": {"runs": 8, "minMs": 2.06, "medianMs": 2.85, "maxMs": 4.83, "avgMs": 2.99},
+  "教师成绩表(GET /teaching-classes/83/sheet)": {"runs": 8, "minMs": 1.45, "medianMs": 1.94, "maxMs": 2.62, "avgMs": 1.97}
+}

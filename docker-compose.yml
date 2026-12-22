@@ -1,0 +1,82 @@
+name: zhixing-gradebook
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: zhixing-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-zhixing_root_2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-zhixing_grade}
+      MYSQL_USER: ${MYSQL_USER:-gradebook}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-zhixing_grade_2026}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./数据库/建表语句.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./数据库/测试数据.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$${MYSQL_USER} -p$${MYSQL_PASSWORD} --silent"]
+      interval: 8s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+    networks:
+      - zhixing
+
+  backend:
+    build:
+      context: ./后端
+      dockerfile: Dockerfile
+    container_name: zhixing-backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-zhixing_grade}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${MYSQL_USER:-gradebook}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-zhixing_grade_2026}
+      APP_TOKEN_SECRET: ${APP_TOKEN_SECRET:-zhixing-docker-demo-token-secret-please-change-2026}
+      APP_CORS_ORIGINS: ${APP_CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/api/health | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - zhixing
+
+  frontend:
+    build:
+      context: ./前端
+      dockerfile: Dockerfile
+    container_name: zhixing-frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - zhixing
+
+volumes:
+  mysql_data:
+    name: zhixing-mysql-data
+
+networks:
+  zhixing:
+    driver: bridge
