@@ -37,8 +37,8 @@ const grid = [0, 20, 40, 60, 80, 100]
       <svg :viewBox="`0 0 ${W} ${H}`" role="img" aria-label="历年平均分与及格率趋势">
         <defs>
           <linearGradient id="avgArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1e6a58" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#1e6a58" stop-opacity="0" />
+            <stop offset="0%" stop-color="#2f6fed" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#2f6fed" stop-opacity="0" />
           </linearGradient>
         </defs>
         <g v-for="value in grid" :key="value">
@@ -50,14 +50,14 @@ const grid = [0, 20, 40, 60, 80, 100]
           :points="`${PAD.left},${PAD.top + chartH} ${averagePoints} ${PAD.left + chartW},${PAD.top + chartH}`"
           fill="url(#avgArea)"
         />
-        <polyline :points="averagePoints" fill="none" stroke="#1e6a58" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-        <polyline :points="passPoints" fill="none" stroke="#bd6840" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline :points="averagePoints" fill="none" stroke="#2f6fed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline :points="passPoints" fill="none" stroke="#e39a32" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round" />
         <g v-for="(item, index) in items" :key="item.semesterId">
           <line :x1="xAt(index)" :x2="xAt(index)" :y1="PAD.top" :y2="PAD.top + chartH" class="x-guide" />
-          <circle :cx="xAt(index)" :cy="yAt(Number(item.averageScore))" r="5" fill="#fff" stroke="#1e6a58" stroke-width="3">
+          <circle :cx="xAt(index)" :cy="yAt(Number(item.averageScore))" r="5" fill="#fff" stroke="#2f6fed" stroke-width="3">
             <title>{{ item.semesterName }} 平均分 {{ Number(item.averageScore).toFixed(1) }}</title>
           </circle>
-          <circle :cx="xAt(index)" :cy="yAt(Number(item.passRate))" r="4.5" fill="#fff" stroke="#bd6840" stroke-width="2.5">
+          <circle :cx="xAt(index)" :cy="yAt(Number(item.passRate))" r="4.5" fill="#fff" stroke="#e39a32" stroke-width="2.5">
             <title>{{ item.semesterName }} 及格率 {{ Number(item.passRate).toFixed(1) }}%</title>
           </circle>
           <text :x="xAt(index)" :y="yAt(Number(item.averageScore)) - 12" text-anchor="middle" class="value-label avg-label">
@@ -105,22 +105,22 @@ const grid = [0, 20, 40, 60, 80, 100]
 }
 
 .legend-avg {
-  background: #1e6a58;
+  background: #2f6fed;
 }
 
 .legend-pass {
   height: 0;
-  border-top: 2px dashed #bd6840;
+  border-top: 2px dashed #e39a32;
   background: transparent;
 }
 
 .grid-line {
-  stroke: #eae4d8;
+  stroke: #e9edf3;
   stroke-width: 1;
 }
 
 .x-guide {
-  stroke: #eee9df;
+  stroke: #edf0f5;
   stroke-width: 1;
   stroke-dasharray: 3 6;
 }
@@ -149,6 +149,6 @@ const grid = [0, 20, 40, 60, 80, 100]
 }
 
 .avg-label {
-  fill: #1e6a58;
+  fill: #2f6fed;
 }
 </style>

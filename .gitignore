@@ -21,3 +21,7 @@ Thumbs.db
 提交材料/*.zip
 文档/报告缓存/
 文档/答辩缓存/
+.dev-cache/
+前端/.build-tmp/
+**/__pycache__/
+.pytest_cache/

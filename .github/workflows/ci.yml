@@ -1,4 +1,4 @@
-name: 知行成绩 CI
+name: 大学成绩管理系统 CI
 
 on:
   push:

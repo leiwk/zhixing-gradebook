@@ -133,7 +133,7 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  document.title = `${to.meta.title || '知行成绩'} · 知行成绩`
+  document.title = `${to.meta.title || '工作台'} - 大学成绩管理系统`
 })
 
 export default router

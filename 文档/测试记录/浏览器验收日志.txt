@@ -1,26 +1,51 @@
-PAGE[admin] /offerings -> 教学班管理
-PAGE[admin] /analytics -> 成绩分析
-PAGE[admin] /base/majors -> 专业管理
-PAGE[admin] /base/classes -> 班级管理
-PAGE[admin] /base/students -> 学生管理
-PAGE[admin] /base/teachers -> 教师管理
-PAGE[admin] /base/courses -> 课程管理
-PAGE[admin] /base/semesters -> 学期管理
-PAGE[admin] /system/users -> 用户管理
-PAGE[admin] /system/logs -> 操作日志
-CRUD[admin] 新建专业成功，列表已出现“课程设计测试专业”
-CRUD[admin] 删除测试专业后残留行数=0
-OK[admin] 无浏览器控制台错误
-TEACHER 打开草稿教学班 #83，成绩表行数=12
-TEACHER 补录空白分数输入框 12 个；脏状态标记=1
-TEACHER 保存草稿成功；已显示“已保存”；成功提示=成绩草稿已保存，总评成绩已按课程权重自动重算
-TEACHER 提交审核成功，页面状态变为待审核
-OK[teacher] 无浏览器控制台错误
-ACADEMIC 审核通过并发布成功
-ANALYTICS 趋势图节点=6，课程表行数=8
-OK[academic] 无浏览器控制台错误
-STUDENT 成绩单学期块=0；课表课程卡=4
-OK[student] 无浏览器控制台错误
-MOBILE dashboard overflow={"inner":390,"doc":390,"body":390}
-MOBILE transcript overflow={"inner":390,"doc":390,"body":390}
-OK[mobile] 无浏览器控制台错误
+大学成绩管理系统 · 改版后浏览器验收记录
+日期：2026-12-23
+浏览器：Microsoft Edge（Playwright headless，Chromium 内核）
+视口：桌面 1440×1000；移动端 390×844，DPR=2，触屏上下文
+后端：Spring Boot 4.2.1 / H2 种子数据；前端：Vite 生产构建 + preview 代理
+
+一、管理员
+1. 登录 admin / Admin@123。
+2. 打开以下 10 条路由，页面标题均正常显示：
+   /offerings → 教学班管理
+   /analytics → 成绩分析
+   /base/majors → 专业管理
+   /base/classes → 班级管理
+   /base/students → 学生管理
+   /base/teachers → 教师管理
+   /base/courses → 课程管理
+   /base/semesters → 学期管理
+   /system/users → 用户管理
+   /system/logs → 操作日志
+3. 在专业管理中点击“新建专业”，填写 专业代码 TST、专业名称“课程设计测试专业”，保存。
+   列表中成功出现新专业。
+4. 在列表中删除该测试专业并确认，列表恢复，不再出现该专业。
+
+二、教师
+1. 登录 T2005 / Teacher@123，打开“我的教学班”中的草稿教学班 #83。
+2. 打开“嵌入式系统设计实践（计算机科学与技术2025级01班）”的成绩录入页：
+   共有 24 个分项输入框，其中 12 个为空（6 名学生 × 平时、期末两个分项）。
+3. 逐一补录 12 个空输入框（平时 86，期末 80）。
+4. 点击“保存草稿”：保存成功，页面显示“已保存”。
+5. 点击“提交审核”并确认：教学班状态由“草稿”变为“待审核”。
+
+三、教务
+1. 登录 jwc / Jwc@123，进入“成绩审核”。
+2. 搜索“嵌入式系统设计实践”，定位“计算机科学与技术2025级01班”，点击“审核”进入成绩明细。
+3. 点击“审核通过并发布”并确认：页面状态变为“已发布”。
+
+四、界面截图
+1. 以下 20 张截图已按新界面重新生成，全部来自真实运行页面：
+   01-登录页、02-管理员工作台、03-教学班管理、04-学生档案管理、05-操作日志、
+   06-教师工作台、07-我的教学班、08-教师成绩录入、09-教务工作台、10-成绩审核列表、
+   11-教务审核成绩、12-成绩分析、13-学生工作台、14-我的成绩、15-学业成绩单、
+   16-我的课表、17-移动端登录、18-移动端学生工作台、19-移动端导航菜单、20-移动端成绩单。
+2. 移动端 390×844：
+   - 学生工作台 document.documentElement.scrollWidth = window.innerWidth = 390；
+   - 成绩单 document.documentElement.scrollWidth = window.innerWidth = 390；
+   - 导航抽屉、成绩单页面均正常显示。
+
+五、控制台
+整个验收与截图过程 console error = 0，pageerror = 0。
+
+结论：改版后的界面仍保持原有业务功能；教师录入→提交、教务审核发布、管理员新建/删除专业均通过。

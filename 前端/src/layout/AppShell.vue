@@ -197,10 +197,10 @@ async function handleUserCommand(command: string) {
     <aside class="sidebar" :class="{ open: mobileOpen }">
       <div class="sidebar-inner">
         <router-link class="brand" to="/dashboard">
-          <span class="brand-mark">知</span>
+          <span class="brand-mark">成</span>
           <span class="brand-text">
-            <strong>知行成绩</strong>
-            <span>ZHIXING GRADEBOOK</span>
+            <strong>大学成绩管理系统</strong>
+            <span>教务管理平台</span>
           </span>
         </router-link>
 
@@ -234,7 +234,7 @@ async function handleUserCommand(command: string) {
             <el-icon :size="19"><Menu /></el-icon>
           </button>
           <div class="topbar-crumb">
-            <span class="crumb-parent">知行成绩</span>
+            <span class="crumb-parent">大学成绩管理系统</span>
             <span class="crumb-parent">/</span>
             <b>{{ route.meta.title || '工作台' }}</b>
           </div>

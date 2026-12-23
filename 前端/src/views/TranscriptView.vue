@@ -49,15 +49,15 @@ function printPage() {
     <article v-else-if="transcript" class="transcript-sheet card">
       <header class="transcript-head">
         <div class="th-brand">
-          <span class="th-mark">知</span>
+          <span class="th-mark">成</span>
           <div>
-            <strong>知行成绩</strong>
-            <small>ZHIXING GRADEBOOK · 江西理工大学工业软件学院</small>
+            <strong>大学成绩管理系统</strong>
+            <small>江西理工大学工业软件学院</small>
           </div>
         </div>
         <div class="th-title">
           <h1>课程成绩单</h1>
-          <span>UNDERGRADUATE ACADEMIC TRANSCRIPT</span>
+          <span>本科课程成绩单</span>
         </div>
         <div class="th-ref">
           <small>成绩单编号</small>
@@ -148,7 +148,7 @@ function printPage() {
         <div class="foot-meta">
           <div><span>生成时间</span><b>{{ generatedAt }}</b></div>
           <div><span>成绩范围</span><b>仅限已审核发布的课程</b></div>
-          <div class="foot-seal">知行成绩<br /><small>教务专用</small></div>
+          <div class="foot-seal">教务处<br /><small>成绩专用章</small></div>
         </div>
       </footer>
     </article>
