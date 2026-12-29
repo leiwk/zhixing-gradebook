@@ -152,7 +152,7 @@ async function submit() {
   align-items: center;
   justify-content: center;
   padding: 30px 20px 22px;
-  background: #eef2f8;
+  background: #f7f4ef;
 }
 
 .login-card {
@@ -160,7 +160,7 @@ async function submit() {
   width: min(900px, 100%);
   grid-template-columns: 390px minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid #e1e6ef;
+  border: 1px solid #e2dfda;
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 12px 36px rgba(31, 45, 61, 0.12);
@@ -171,7 +171,7 @@ async function submit() {
   flex-direction: column;
   padding: 38px 34px 32px;
   color: #fff;
-  background: #24456e;
+  background: #374151;
 }
 
 .intro-brand,
@@ -188,7 +188,7 @@ async function submit() {
   flex: 0 0 38px;
   place-items: center;
   border-radius: 8px;
-  color: #24456e;
+  color: #374151;
   background: #fff;
   font-size: 20px;
   font-weight: 700;
@@ -237,7 +237,7 @@ async function submit() {
   height: 5px;
   margin: 0 9px 2px 0;
   border-radius: 50%;
-  background: #9bbcff;
+  background: #efb37b;
   content: "";
 }
 
@@ -397,17 +397,17 @@ async function submit() {
 .fill-btn {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border: 1px solid #c9d8f4;
+  border: 1px solid #eed2b8;
   border-radius: 4px;
-  color: #2f6fed;
+  color: #d46211;
   background: #fff;
   font-size: 11px;
   cursor: pointer;
 }
 
 .fill-btn:hover {
-  border-color: #2f6fed;
-  background: #f2f7ff;
+  border-color: #d46211;
+  background: #fff8f1;
 }
 
 .login-foot {

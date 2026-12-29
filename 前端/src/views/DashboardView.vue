@@ -33,7 +33,7 @@ const loading = ref(true)
 const stats = computed(() => data.value?.stats || {})
 const distribution = computed(() => data.value?.distribution || [])
 const maxDist = computed(() => Math.max(1, ...distribution.value.map((item) => item.count)))
-const distColors = ['#2f6fed', '#5b8def', '#8fb2f5', '#f0b95a', '#e06c5c']
+const distColors = ['#d46211', '#e28f45', '#eab87e', '#9ca8b6', '#cf5e51']
 const pageSubtitle = computed(() => {
   const name = data.value?.currentSemester?.name
   if (!name) return '查看当前教学运行数据。'
@@ -381,7 +381,7 @@ function teacherAction(status: string): string {
   background: #fff;
 }
 .term-main { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; min-width: 0; }
-.term-label { padding: 2px 7px; border-radius: 4px; color: #2f6fed; background: #eaf1ff; font-size: 12px; }
+.term-label { padding: 2px 7px; border-radius: 4px; color: #d46211; background: #fcefe1; font-size: 12px; }
 .term-main strong { color: #1f2937; font-size: 15px; font-weight: 600; }
 .term-date { color: #8a94a6; font-size: 12px; }
 .term-counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; color: #647084; font-size: 12.5px; }
@@ -426,7 +426,7 @@ function teacherAction(status: string): string {
 .progress-copy { display: flex; justify-content: space-between; margin-bottom: 6px; color: #7c8799; font-size: 12px; }
 .progress-copy b { color: #4b5563; font-weight: 500; }
 .progress-track { height: 6px; overflow: hidden; border-radius: 3px; background: #edf0f4; }
-.progress-fill { height: 100%; border-radius: 3px; background: #2f6fed; }
+.progress-fill { height: 100%; border-radius: 3px; background: #d46211; }
 .tcc-remark { margin-top: 9px; padding: 7px 9px; border-radius: 4px; color: #855d22; background: #fff7e6; font-size: 11px; line-height: 1.5; }
 .tcc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; color: #8a94a6; font-size: 12px; }
 .teacher-side { display: flex; flex-direction: column; gap: 14px; }
@@ -438,7 +438,7 @@ function teacherAction(status: string): string {
 /* 学生 */
 .student-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 16px 20px; }
 .student-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.student-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 8px; color: #fff; background: #2f6fed; font-size: 20px; font-weight: 600; }
+.student-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 8px; color: #fff; background: #d46211; font-size: 20px; font-weight: 600; }
 .student-who h2 { margin: 0 0 4px; color: #1f2937; font-size: 18px; font-weight: 600; }
 .student-who p { margin: 0; color: #7c8799; font-size: 12.5px; }
 .student-term { text-align: right; }
@@ -464,7 +464,7 @@ function teacherAction(status: string): string {
 .recent-grade-list { display: flex; flex-direction: column; }
 .recent-grade { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 0; border: none; border-bottom: 1px solid #eef0f4; text-align: left; background: transparent; cursor: pointer; }
 .recent-grade:last-child { border-bottom: none; padding-bottom: 2px; }
-.rg-score { display: grid; width: 42px; height: 40px; flex: 0 0 42px; place-items: center; border-radius: 6px; color: #2f6fed; background: #eaf1ff; font-size: 15px; font-weight: 600; }
+.rg-score { display: grid; width: 42px; height: 40px; flex: 0 0 42px; place-items: center; border-radius: 6px; color: #d46211; background: #fcefe1; font-size: 15px; font-weight: 600; }
 .rg-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .rg-copy strong { overflow: hidden; color: #374151; font-size: 12.5px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
 .rg-copy small { overflow: hidden; color: #8a94a6; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }

@@ -1119,15 +1119,15 @@ p {
 /* ------------------------------------------------------------------
    2026-12 视觉调整：简洁的后台管理界面
    说明：把原先偏“品牌海报”的墨绿 + 赭金 + 衬线标题风格，
-   调整为高校教务系统常见的蓝白配色、无衬线标题与轻量卡片。
+   调整为高校教务系统常见的橙白配色、无衬线标题与轻量卡片。
    ------------------------------------------------------------------ */
 :root {
   --ink: #1f2937;
   --ink-deep: #111827;
   --ink-soft: #374151;
-  --jade: #2f6fed;
-  --jade-2: #4b82e8;
-  --jade-soft: #eaf1ff;
+  --jade: #d46211;
+  --jade-2: #e08c46;
+  --jade-soft: #fcefe1;
   --clay: #b45309;
   --clay-soft: #fef3e2;
   --gold: #a56b16;
@@ -1142,8 +1142,8 @@ p {
   --muted: #7c8799;
   --danger: #d64545;
   --danger-soft: #fdeeee;
-  --blue: #3b6fd8;
-  --blue-soft: #eaf1ff;
+  --blue: #d46211;
+  --blue-soft: #fcefe1;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
   --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
@@ -1151,13 +1151,13 @@ p {
   --radius: 10px;
   --radius-lg: 14px;
   --font-serif: var(--font-sans);
-  --el-color-primary: #2f6fed;
-  --el-color-primary-light-3: #5a8df5;
-  --el-color-primary-light-5: #8cb0f8;
-  --el-color-primary-light-7: #bcd2fb;
-  --el-color-primary-light-8: #d6e3fd;
-  --el-color-primary-light-9: #ebf2ff;
-  --el-color-primary-dark-2: #255bc7;
+  --el-color-primary: #d46211;
+  --el-color-primary-light-3: #e08c46;
+  --el-color-primary-light-5: #e9ad75;
+  --el-color-primary-light-7: #f2cba7;
+  --el-color-primary-light-8: #f7dcc2;
+  --el-color-primary-light-9: #fcf0e4;
+  --el-color-primary-dark-2: #aa4d0d;
   --el-border-radius-base: 6px;
   --el-border-color: #dfe3ea;
   --el-border-color-light: #e7eaf0;
@@ -1200,7 +1200,7 @@ body {
   border: none;
   border-radius: 8px;
   color: #ffffff;
-  background: #2f6fed;
+  background: #d46211;
   box-shadow: none;
   font-family: var(--font-sans);
   font-size: 20px;
@@ -1242,7 +1242,7 @@ body {
 
 .menu-link.router-link-active {
   color: #ffffff;
-  background: #2f6fed;
+  background: #d46211;
   box-shadow: none;
 }
 
@@ -1291,7 +1291,7 @@ body {
   width: 32px;
   height: 32px;
   flex-basis: 32px;
-  background: #2f6fed;
+  background: #d46211;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 600;
@@ -1439,10 +1439,10 @@ body {
 .form-hint {
   margin-bottom: 14px;
   padding: 9px 12px;
-  border: 1px solid #dce6f8;
+  border: 1px solid #f0dac5;
   border-radius: 6px;
   color: #475569;
-  background: #f2f7ff;
+  background: #fff8f1;
   font-size: 12px;
   line-height: 1.65;
 }
@@ -1513,8 +1513,8 @@ body {
 
 .code-badge {
   border-radius: 4px;
-  color: #3b5f9e;
-  background: #f1f5fb;
+  color: #8a5a33;
+  background: #fbf2e8;
 }
 
 .role-pill {
@@ -1525,14 +1525,14 @@ body {
 .review-banner {
   margin-bottom: 14px;
   padding: 13px 16px;
-  border-color: #dbe5f5;
-  background: #f5f8ff;
+  border-color: #f0d9c4;
+  background: #fff8f1;
   border-radius: 10px;
 }
 
 .review-banner-icon {
-  color: #2f6fed;
-  background: #e8efff;
+  color: #d46211;
+  background: #fbe8d5;
   border-radius: 6px;
 }
 
@@ -1556,8 +1556,8 @@ body {
 }
 
 .grade-sheet-page .sheet-stat-badge {
-  color: #2f6fed !important;
-  background: #eaf1ff !important;
+  color: #d46211 !important;
+  background: #fcefe1 !important;
 }
 
 .grade-sheet-page .sheet-stat-badge.done {
@@ -1580,7 +1580,7 @@ body {
 }
 
 .grade-sheet-page .stat-progress-fill {
-  background: #2f6fed !important;
+  background: #d46211 !important;
 }
 
 .grade-sheet-page .sheet-stat-grid > div {
@@ -1588,14 +1588,14 @@ body {
 }
 
 .grade-sheet-page .entry-tip {
-  border-color: #dbe5f5;
-  background: #f5f8ff;
+  border-color: #f0d9c4;
+  background: #fff8f1;
   border-radius: 10px;
 }
 
 .grade-sheet-page .entry-tip-icon {
-  color: #2f6fed;
-  background: #e8efff;
+  color: #d46211;
+  background: #fbe8d5;
   border-radius: 6px;
 }
 
@@ -1610,7 +1610,7 @@ body {
 }
 
 .progress-fill {
-  background: #2f6fed;
+  background: #d46211;
 }
 
 .fill-submitted {
@@ -1640,8 +1640,8 @@ body {
 }
 
 .schedule-summary .ss-icon {
-  color: #2f6fed;
-  background: #eaf1ff;
+  color: #d46211;
+  background: #fcefe1;
   border-radius: 6px;
 }
 
@@ -1692,11 +1692,11 @@ body {
 }
 
 .analytics-page .distribution-footnote .footnote-dot {
-  background: #2f6fed;
+  background: #d46211;
 }
 
 .analytics-page .rank-badge.rank-1 {
-  background: #2f6fed;
+  background: #d46211;
 }
 
 .analytics-page .rank-badge.rank-top {
@@ -1709,13 +1709,13 @@ body {
 }
 
 .transcript-head {
-  background: #24456e !important;
+  background: #374151 !important;
 }
 
 .transcript-head .th-mark {
   border: none !important;
   border-radius: 6px !important;
-  color: #24456e !important;
+  color: #374151 !important;
   background: #ffffff !important;
   font-family: var(--font-sans) !important;
   font-size: 21px !important;
@@ -1738,7 +1738,7 @@ body {
 }
 
 .transcript-head .th-ref b {
-  color: #d7e4fb !important;
+  color: #f4d9bd !important;
 }
 
 .transcript-sheet .student-bio {
@@ -1763,7 +1763,7 @@ body {
 .transcript-sheet .summary-main {
   color: #ffffff !important;
   border-radius: 7px 0 0 7px !important;
-  background: #24456e !important;
+  background: #374151 !important;
 }
 
 .transcript-sheet .summary-main strong {
@@ -1771,7 +1771,7 @@ body {
 }
 
 .transcript-sheet .sem-dot {
-  background: #2f6fed !important;
+  background: #d46211 !important;
 }
 
 .transcript-sheet .semester-head h2 {
@@ -1789,8 +1789,8 @@ body {
 }
 
 .grade-sheet-page .student-avatar {
-  color: #2f6fed !important;
-  background: #eaf1ff !important;
+  color: #d46211 !important;
+  background: #fcefe1 !important;
   border-radius: 6px !important;
   font-family: var(--font-sans) !important;
 }
@@ -1815,7 +1815,7 @@ body {
 }
 
 .grade-card .gc-point strong {
-  color: #2f6fed;
+  color: #d46211;
 }
 
 .evaluation-banner,

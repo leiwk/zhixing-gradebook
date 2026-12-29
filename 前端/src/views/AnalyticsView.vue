@@ -16,7 +16,7 @@ const semesters = ref<Semester[]>([])
 const selectedSemesterId = ref<number | undefined>(undefined)
 const data = ref<Analytics | null>(null)
 const showAllCourses = ref(false)
-const distColors = ['#2f6fed', '#6a9cf0', '#a6c2f5', '#e7ad44', '#df7864']
+const distColors = ['#d46211', '#e28f45', '#eab87e', '#9ca8b6', '#cf5e51']
 
 const isTeacher = computed(() => auth.profile?.role === 'TEACHER')
 const subtitle = computed(() => (isTeacher.value

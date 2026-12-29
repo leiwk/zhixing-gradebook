@@ -55,8 +55,8 @@ withDefaults(defineProps<{
   flex: 0 0 34px;
   place-items: center;
   border-radius: 8px;
-  color: #2f6fed;
-  background: #eaf1ff;
+  color: #d46211;
+  background: #fcefe1;
   font-size: 17px;
 }
 
@@ -100,12 +100,12 @@ withDefaults(defineProps<{
 }
 
 .stat-jade .stat-icon {
-  color: #2f6fed;
-  background: #eaf1ff;
+  color: #d46211;
+  background: #fcefe1;
 }
 
 .stat-blue .stat-icon {
-  color: #2f6fed;
-  background: #eaf1ff;
+  color: #d46211;
+  background: #fcefe1;
 }
 </style>
