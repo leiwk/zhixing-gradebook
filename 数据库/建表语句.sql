@@ -169,6 +169,7 @@ CREATE TABLE grades (
     remark VARCHAR(200),
     updated_by BIGINT,
     updated_at DATETIME,
+    submitted_at DATETIME,
     CONSTRAINT uk_grade UNIQUE (teaching_class_id, student_id),
     CONSTRAINT fk_grade_tc FOREIGN KEY (teaching_class_id) REFERENCES teaching_classes(id) ON DELETE CASCADE,
     CONSTRAINT fk_grade_student FOREIGN KEY (student_id) REFERENCES students(id),

@@ -47,6 +47,7 @@ const drafts = reactive<Record<number, RowDraft>>({})
 const loading = ref(true)
 const saving = ref(false)
 const submitting = ref(false)
+const submittingId = ref<number | null>(null)
 const reviewing = ref(false)
 const dirty = ref(false)
 
@@ -59,6 +60,8 @@ const info = computed(() => sheet.value?.info)
 const rows = computed<GradeRow[]>(() => sheet.value?.rows || [])
 const editable = computed(() => auth.profile?.role === 'TEACHER' && info.value?.gradeStatus === 'DRAFT')
 const isAcademic = computed(() => auth.profile?.role === 'ACADEMIC')
+const editableRows = computed(() => (editable.value ? rows.value.filter((row) => !row.submittedAt) : []))
+const submittedCount = computed(() => rows.value.filter((row) => Boolean(row.submittedAt)).length)
 
 const weights = computed(() => ({
   u: info.value?.usualWeight || 0,
@@ -89,8 +92,8 @@ const passRate = computed(() => {
   if (!effectiveTotals.value.length) return null
   return (effectiveTotals.value.filter((value) => value >= 60).length / effectiveTotals.value.length) * 100
 })
-const invalidCount = computed(() => rows.value.filter((row) => editable.value && !calculatePreview(row.id).valid).length)
-const missingCount = computed(() => rows.value.filter((row) => editable.value && calculatePreview(row.id).valid && calculatePreview(row.id).total === null).length)
+const invalidCount = computed(() => editableRows.value.filter((row) => !calculatePreview(row.id).valid).length)
+const missingCount = computed(() => editableRows.value.filter((row) => calculatePreview(row.id).valid && calculatePreview(row.id).total === null).length)
 
 const backLabel = computed(() => {
   if (auth.profile?.role === 'TEACHER') return '返回我的教学班'
@@ -204,6 +207,15 @@ function cellValue(row: GradeRow, field: ScoreField): string | number | null {
   return drafts[row.id]?.[field] ?? null
 }
 
+function rowEditable(row: GradeRow): boolean {
+  return editable.value && !row.submittedAt
+}
+
+function rowCanSubmit(row: GradeRow): boolean {
+  const preview = calculatePreview(row.id)
+  return rowEditable(row) && preview.valid && preview.total !== null
+}
+
 function handleScoreInput(rowId: number, field: ScoreField, event: Event) {
   const draft = drafts[rowId]
   if (!draft) return
@@ -220,15 +232,15 @@ function handleRemarkInput(rowId: number, event: Event) {
 }
 
 function totalOf(row: GradeRow): number | null {
-  return editable.value ? calculatePreview(row.id).total : row.totalScore
+  return rowEditable(row) ? calculatePreview(row.id).total : row.totalScore
 }
 
 function letterOf(row: GradeRow): string | null {
-  return editable.value ? calculatePreview(row.id).letter : row.letterGrade
+  return rowEditable(row) ? calculatePreview(row.id).letter : row.letterGrade
 }
 
 function pointOf(row: GradeRow): number | null {
-  return editable.value ? calculatePreview(row.id).point : row.gradePoint
+  return rowEditable(row) ? calculatePreview(row.id).point : row.gradePoint
 }
 
 function scoreInputClass(row: GradeRow, field: ScoreField): string {
@@ -236,7 +248,7 @@ function scoreInputClass(row: GradeRow, field: ScoreField): string {
   if (fieldInvalid(value)) return 'invalid'
   const d = drafts[row.id]
   if (!d) return ''
-  const changed = editable.value && toNumber(d[field]) !== toNumber(row[field])
+  const changed = rowEditable(row) && toNumber(d[field]) !== toNumber(row[field])
   return changed ? 'changed' : ''
 }
 
@@ -251,7 +263,7 @@ async function saveDraft(silent = false): Promise<boolean> {
     ElMessage.warning('有成绩超出 0–100 范围，请修正后再保存')
     return false
   }
-  const entries = rows.value.map((row) => {
+  const entries = editableRows.value.map((row) => {
     const d = drafts[row.id]
     return {
       gradeId: row.id,
@@ -261,6 +273,7 @@ async function saveDraft(silent = false): Promise<boolean> {
       remark: d.remark.trim() || null,
     }
   })
+  if (!entries.length) return true
   saving.value = true
   try {
     const data = await http.put<GradeSheet>(`/teaching-classes/${route.params.id}/grades`, { entries })
@@ -281,14 +294,15 @@ async function submitSheet() {
     ElMessage.warning('存在不合法的成绩，请先修正')
     return
   }
-  if (missingCount.value > 0) {
-    ElMessage.warning(`还有 ${missingCount.value} 名学生的计权分项未录完整，请补全后再提交`)
+  const readyCount = editableRows.value.filter((row) => calculatePreview(row.id).total !== null).length
+  if (readyCount === 0) {
+    ElMessage.warning('目前还没有填写完整的学生成绩，请先填写平时分、考试分等计权分项')
     return
   }
   try {
     await ElMessageBox.confirm(
-      '提交后成绩将进入教务处审核，审核期间不能修改；如被退回可重新编辑。确认提交吗？',
-      '提交成绩审核',
+      `将提交 ${readyCount} 名已填写完整的学生成绩；未填写完整的学生仍保留为草稿，可继续录入。全部学生提交后，教学班进入待审核。确认提交吗？`,
+      '提交已填完的学生',
       { confirmButtonText: '确认提交', cancelButtonText: '再检查一下', type: 'warning' },
     )
   } catch {
@@ -302,11 +316,55 @@ async function submitSheet() {
     }
     const data = await http.post<GradeSheet>(`/teaching-classes/${route.params.id}/submit`)
     hydrate(data)
-    ElMessage.success('成绩已提交教务处审核')
+    ElMessage.success(data.info.gradeStatus === 'SUBMITTED'
+      ? '全部学生成绩已提交，等待教务审核'
+      : '已提交填写完整的学生成绩，其他学生可继续录入')
   } catch (error) {
     ElMessage.error(errorMessage(error))
   } finally {
     submitting.value = false
+  }
+}
+
+async function submitStudent(row: GradeRow) {
+  if (!rowEditable(row) || submittingId.value !== null) return
+  if (invalidCount.value > 0) {
+    ElMessage.warning('存在不合法的成绩，请先修正')
+    return
+  }
+  const preview = calculatePreview(row.id)
+  if (!preview.valid) {
+    ElMessage.warning(`${row.studentName} 的成绩填写不合法，请修正后再提交`)
+    return
+  }
+  if (preview.total === null) {
+    ElMessage.warning(`请先填写完 ${row.studentName} 的平时分和考试分等计权分项后再提交`)
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      `确认提交 ${row.studentName}（${row.studentNo}）的成绩吗？提交后该学生成绩将锁定，其他学生仍可继续录入。`,
+      '提交学生成绩',
+      { confirmButtonText: '确认提交', cancelButtonText: '再检查一下', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  submittingId.value = row.id
+  try {
+    if (dirty.value) {
+      const saved = await saveDraft(true)
+      if (!saved) return
+    }
+    const data = await http.post<GradeSheet>(`/teaching-classes/${route.params.id}/grades/${row.id}/submit`)
+    hydrate(data)
+    ElMessage.success(data.info.gradeStatus === 'SUBMITTED'
+      ? `${row.studentName} 的成绩已提交，且全部学生均已提交，等待教务审核`
+      : `${row.studentName} 的成绩已提交，其他学生可继续录入`)
+  } catch (error) {
+    ElMessage.error(errorMessage(error))
+  } finally {
+    submittingId.value = null
   }
 }
 
@@ -383,7 +441,7 @@ function goBack() {
         <template v-if="editable">
           <el-button round :icon="RefreshLeft" :disabled="!dirty || saving" @click="undoLocal">撤销修改</el-button>
           <el-button round :icon="Upload" :loading="saving" @click="saveDraft(false)">保存草稿</el-button>
-          <el-button type="primary" round :icon="DocumentChecked" :loading="submitting" @click="submitSheet">提交审核</el-button>
+          <el-button type="primary" round :icon="DocumentChecked" :loading="submitting" @click="submitSheet">提交已填完学生</el-button>
         </template>
         <template v-if="isAcademic && info?.gradeStatus === 'SUBMITTED'">
           <el-button round type="danger" plain @click="openFeedback('RETURN')">退回修改</el-button>
@@ -457,7 +515,7 @@ function goBack() {
         <span class="entry-tip-icon"><el-icon><EditPen /></el-icon></span>
         <div>
           <strong>录入提示</strong>
-          <p>按课程权重自动计算总评：{{ weightText(info) }}。未设置权重的分项无需填写；可先保存草稿，全部学生录入完整后再提交审核。</p>
+          <p>按课程权重自动计算总评：{{ weightText(info) }}。未设置权重的分项无需填写。每位学生填写完整平时分、考试分等全部计权分项后即可单独提交，不必等其他学生；全部学生提交后，教学班进入待审核。</p>
         </div>
         <span v-if="dirty" class="unsaved-mark">有未保存修改</span>
         <span v-else class="saved-mark"><el-icon><Check /></el-icon>已保存</span>
@@ -474,9 +532,10 @@ function goBack() {
         <div class="sheet-table-head">
           <div>
             <h3>成绩明细表</h3>
-            <p>{{ editable ? '直接在表格中填写分数，总评、绩点与等级会即时试算；保存后以服务器计算结果为准。' : '成绩明细由授课教师录入，按学号顺序展示。' }}</p>
+            <p>{{ editable ? '每位学生填写完整计权分项后，可在该行点“提交”；提交后该学生成绩锁定，其他学生仍可继续录入。' : '成绩明细由授课教师录入，按学号顺序展示。' }}</p>
           </div>
           <div class="table-legend">
+            <span v-if="editable" class="legend-chip legend-gray">已提交 {{ submittedCount }} / {{ rows.length }} 人</span>
             <span v-if="editable && missingCount > 0" class="legend-chip legend-amber">{{ missingCount }} 人未录完</span>
             <span v-if="editable && invalidCount > 0" class="legend-chip legend-red">{{ invalidCount }} 条超出范围</span>
             <span class="legend-chip legend-gray">满分 100 · 及格 60</span>
@@ -499,7 +558,7 @@ function goBack() {
             <el-table-column v-if="weights.u > 0" :label="`平时 · ${weights.u}%`" min-width="112">
               <template #default="{ row }">
                 <input
-                  v-if="editable"
+                  v-if="rowEditable(row)"
                   class="score-input"
                   :class="scoreInputClass(row, 'usualScore')"
                   type="number"
@@ -516,7 +575,7 @@ function goBack() {
             <el-table-column v-if="weights.m > 0" :label="`期中 · ${weights.m}%`" min-width="112">
               <template #default="{ row }">
                 <input
-                  v-if="editable"
+                  v-if="rowEditable(row)"
                   class="score-input"
                   :class="scoreInputClass(row, 'midtermScore')"
                   type="number"
@@ -533,7 +592,7 @@ function goBack() {
             <el-table-column v-if="weights.f > 0" :label="`期末 · ${weights.f}%`" min-width="112">
               <template #default="{ row }">
                 <input
-                  v-if="editable"
+                  v-if="rowEditable(row)"
                   class="score-input"
                   :class="scoreInputClass(row, 'finalScore')"
                   type="number"
@@ -561,10 +620,34 @@ function goBack() {
                 <span v-else class="muted">待录入完整</span>
               </template>
             </el-table-column>
+            <el-table-column label="提交状态" width="118" align="center">
+              <template #default="{ row }">
+                <span
+                  v-if="row.submittedAt"
+                  class="row-submitted"
+                  :title="`提交时间：${formatDateTime(row.submittedAt)}`"
+                >
+                  <el-icon><CircleCheck /></el-icon>已提交
+                </span>
+                <el-button
+                  v-else-if="editable"
+                  size="small"
+                  type="primary"
+                  plain
+                  :loading="submittingId === row.id"
+                  :disabled="submittingId !== null || saving || !rowCanSubmit(row)"
+                  :title="rowCanSubmit(row) ? '' : '请先填写完整平时分和考试分等计权分项'"
+                  @click="submitStudent(row)"
+                >
+                  提交
+                </el-button>
+                <span v-else class="row-unsubmitted">未提交</span>
+              </template>
+            </el-table-column>
             <el-table-column label="备注" min-width="170">
               <template #default="{ row }">
                 <input
-                  v-if="editable"
+                  v-if="rowEditable(row)"
                   class="remark-input"
                   type="text"
                   maxlength="200"
@@ -1067,6 +1150,21 @@ function goBack() {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+}
+
+.row-submitted {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #2c7a5b;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.row-unsubmitted {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 @media (max-width: 1100px) {

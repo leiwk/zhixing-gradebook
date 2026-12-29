@@ -193,6 +193,7 @@ CREATE TABLE grades (
     remark VARCHAR(200),
     updated_by BIGINT,
     updated_at DATETIME,
+    submitted_at DATETIME,
     CONSTRAINT uk_grade UNIQUE (teaching_class_id, student_id),
     CONSTRAINT fk_grade_tc FOREIGN KEY (teaching_class_id) REFERENCES teaching_classes(id) ON DELETE CASCADE,
     CONSTRAINT fk_grade_student FOREIGN KEY (student_id) REFERENCES students(id),
@@ -580,7 +581,7 @@ def build() -> dict:
                 o["grade_status"], mode = "DRAFT", "BLANK"
             elif pattern == 1:
                 o["grade_status"], mode = "DRAFT", "PARTIAL"
-                o["review_remark"] = "请补全其余学生成绩后提交。"
+                o["review_remark"] = "请核对未提交学生的成绩，完整后逐人提交。"
             elif pattern == 2:
                 o["grade_status"], mode = "DRAFT", "FULL"
             elif pattern in (3, 6):
@@ -591,7 +592,7 @@ def build() -> dict:
             # 且草稿处于“录入一半”的典型场景，便于完整演示与验收。
             if o["teacher_id"] == 5 and o["class_id"] == 5 and o["grade_status"] == "DRAFT":
                 mode = "PARTIAL"
-                o["review_remark"] = "请补全其余学生成绩后提交。"
+                o["review_remark"] = "请核对未提交学生的成绩，完整后逐人提交。"
 
         if o["grade_status"] == "SUBMITTED":
             o["submitted_at"] = datetime(2026, 12, 18, 9, 0, 0) + timedelta(hours=(current_idx * 3) % 28, minutes=(o["id"] * 7) % 60)
@@ -618,7 +619,7 @@ def build() -> dict:
             elif mode == "PARTIAL" and si >= 6:
                 generate = False
             if not generate:
-                grade_rows.append((grade_id, o["id"], s["id"], None, None, None, None, None, None, None, None, None))
+                grade_rows.append((grade_id, o["id"], s["id"], None, None, None, None, None, None, None, None, None, None))
                 continue
             ease = 2.0 if course["category"] in ("CHECK", "PRACTICE") else 0.0
             # 混合分布：少数学生处于学业困难区间，形成真实的补考/学业预警样本。
@@ -648,9 +649,13 @@ def build() -> dict:
                 updated_at = datetime(2026, 12, 15, 16, 30, 0) + timedelta(days=o["id"] % 3)
             else:
                 updated_at = datetime(2026, 12, 19, 15, 20, 0) + timedelta(minutes=o["id"])
+            grade_submitted_at = None
+            if o["grade_status"] in ("SUBMITTED", "PUBLISHED") and total_val is not None:
+                grade_submitted_at = o["submitted_at"]
             grade_rows.append((
                 grade_id, o["id"], s["id"], usual, midterm, final, total_val, gp, letter, None,
                 (2 + teacher["id"]) if any(v is not None for v in (usual, midterm, final)) else None, updated_at if any(v is not None for v in (usual, midterm, final)) else None,
+                grade_submitted_at,
             ))
 
     # A few seeded audit records help the log page look alive on a fresh import.
@@ -717,7 +722,7 @@ def to_seed_sql(data: dict, h2_sequences: bool) -> str:
           [(x["id"], x["code"], x["semester_id"], x["course_id"], x["teacher_id"], x["class_id"], x["capacity"], x["weekday"], x["start_section"], x["end_section"], x["weeks"], x["classroom"], x["grade_status"], x["submitted_at"], x["published_at"], x["review_remark"], x["created_by"], x["created_at"]) for x in data["offerings"]], 24)
     block("选课名单", "enrollments", ["id", "teaching_class_id", "student_id", "enrolled_at"], data["enrollments"], 60)
     block("成绩（含草稿、待审核、已发布及空白未录入记录）", "grades",
-          ["id", "teaching_class_id", "student_id", "usual_score", "midterm_score", "final_score", "total_score", "grade_point", "letter_grade", "remark", "updated_by", "updated_at"],
+          ["id", "teaching_class_id", "student_id", "usual_score", "midterm_score", "final_score", "total_score", "grade_point", "letter_grade", "remark", "updated_by", "updated_at", "submitted_at"],
           data["grades"], 45)
     block("操作日志", "operation_logs", ["id", "user_id", "username", "role", "module", "action", "detail", "ip", "created_at"], data["logs"], 30)
 

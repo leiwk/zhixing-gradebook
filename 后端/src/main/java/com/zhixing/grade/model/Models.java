@@ -223,7 +223,8 @@ public final class Models {
 
     public record GradeRowView(Long id, Long studentId, String studentNo, String studentName, BigDecimal usualScore,
                                BigDecimal midtermScore, BigDecimal finalScore, BigDecimal totalScore,
-                               BigDecimal gradePoint, String letterGrade, String remark, LocalDateTime updatedAt) {
+                               BigDecimal gradePoint, String letterGrade, String remark, LocalDateTime updatedAt,
+                               LocalDateTime submittedAt) {
     }
 
     public record GradeSheetView(TeachingClassView info, List<GradeRowView> rows) {

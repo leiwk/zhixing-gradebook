@@ -85,7 +85,21 @@ public class TeachingClassController {
     @PostMapping("/{id}/submit")
     @RequireRole("TEACHER")
     public ApiResponse<GradeSheetView> submit(@PathVariable long id) {
-        return ApiResponse.ok("成绩已提交教务处审核，审核期间不可修改", gradeService.submit(id));
+        GradeSheetView result = gradeService.submit(id);
+        String message = "SUBMITTED".equals(result.info().gradeStatus())
+                ? "全部学生成绩已提交教务处审核，审核期间不可修改"
+                : "已提交本次填写完整的学生成绩，其余学生可继续录入";
+        return ApiResponse.ok(message, result);
+    }
+
+    @PostMapping("/{id}/grades/{gradeId}/submit")
+    @RequireRole("TEACHER")
+    public ApiResponse<GradeSheetView> submitGrade(@PathVariable long id, @PathVariable long gradeId) {
+        GradeSheetView result = gradeService.submitGrade(id, gradeId);
+        String message = "SUBMITTED".equals(result.info().gradeStatus())
+                ? "该学生成绩已提交，且全部学生成绩均已提交，教学班进入待审核"
+                : "该学生成绩已提交，其他学生可继续录入";
+        return ApiResponse.ok(message, result);
     }
 
     @PostMapping("/{id}/review")

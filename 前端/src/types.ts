@@ -181,6 +181,7 @@ export interface GradeRow {
   letterGrade: string | null
   remark: string | null
   updatedAt: string | null
+  submittedAt: string | null
 }
 
 export interface GradeSheet {

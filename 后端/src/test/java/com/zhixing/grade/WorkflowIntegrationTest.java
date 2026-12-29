@@ -114,31 +114,68 @@ class WorkflowIntegrationTest {
         assertEquals(12, sheet.rows().size());
         long incompleteBefore = sheet.rows().stream().filter(r -> r.totalScore() == null).count();
         assertEquals(6, incompleteBefore, "演示教学班应为已录入一半成绩的典型草稿");
-        assertThrows(BizException.class, () -> gradeService.submit(draft.id()), "未补全成绩时不能提交");
+        assertTrue(sheet.rows().stream().allMatch(row -> row.submittedAt() == null),
+                "初始草稿应没有已逐人提交的成绩");
 
-        List<GradeEntry> entries = sheet.rows().stream().map(row -> new GradeEntry(row.id(),
-                new BigDecimal("82"), draft.midtermWeight() > 0 ? new BigDecimal("76") : null,
-                new BigDecimal("80"), null)).toList();
-        GradeSheetView saved = gradeService.saveDraft(draft.id(), new SaveGradesRequest(entries));
+        GradeRowView incompleteRow = sheet.rows().stream()
+                .filter(row -> row.totalScore() == null).findFirst().orElseThrow();
+        BizException incomplete = assertThrows(BizException.class,
+                () -> gradeService.submitGrade(draft.id(), incompleteRow.id()),
+                "平时分或考试分未填写完整的学生不能提交");
+        assertEquals(HttpStatus.BAD_REQUEST, incomplete.getStatus());
+
+        GradeRowView firstComplete = sheet.rows().stream()
+                .filter(row -> row.totalScore() != null).findFirst().orElseThrow();
+        GradeSheetView afterOne = gradeService.submitGrade(draft.id(), firstComplete.id());
+        assertEquals("DRAFT", afterOne.info().gradeStatus(), "只提交部分学生时教学班仍为草稿，其他学生可继续录入");
+        assertEquals(1, afterOne.rows().stream().filter(row -> row.submittedAt() != null).count());
+        assertNotNull(afterOne.rows().stream().filter(row -> row.id().equals(firstComplete.id()))
+                .findFirst().orElseThrow().submittedAt());
+        BizException locked = assertThrows(BizException.class, () -> gradeService.saveDraft(draft.id(),
+                new SaveGradesRequest(List.of(new GradeEntry(firstComplete.id(), new BigDecimal("82"),
+                        draft.midtermWeight() > 0 ? new BigDecimal("76") : null,
+                        new BigDecimal("80"), null)))));
+        assertEquals(HttpStatus.CONFLICT, locked.getStatus(), "已提交的学生成绩不能再被保存覆盖");
+        assertThrows(BizException.class, () -> gradeService.submitGrade(draft.id(), firstComplete.id()),
+                "同一学生不能重复提交");
+
+        List<GradeEntry> remainingEntries = afterOne.rows().stream()
+                .filter(row -> row.submittedAt() == null)
+                .map(row -> new GradeEntry(row.id(), new BigDecimal("82"),
+                        draft.midtermWeight() > 0 ? new BigDecimal("76") : null,
+                        new BigDecimal("80"), null))
+                .toList();
+        GradeSheetView saved = gradeService.saveDraft(draft.id(), new SaveGradesRequest(remainingEntries));
         for (GradeRowView row : saved.rows()) {
             assertNotNull(row.totalScore());
             assertNotNull(row.gradePoint());
             assertNotNull(row.letterGrade());
         }
 
-        GradeSheetView submitted = gradeService.submit(draft.id());
-        assertEquals("SUBMITTED", submitted.info().gradeStatus());
+        List<GradeRowView> remaining = saved.rows().stream()
+                .filter(row -> row.submittedAt() == null).toList();
+        GradeSheetView submitted = saved;
+        for (int i = 0; i < remaining.size(); i++) {
+            submitted = gradeService.submitGrade(draft.id(), remaining.get(i).id());
+            assertEquals(i == remaining.size() - 1 ? "SUBMITTED" : "DRAFT", submitted.info().gradeStatus());
+        }
+        assertEquals("SUBMITTED", submitted.info().gradeStatus(),
+                "所有学生逐一提交后教学班自动进入待审核");
+        assertTrue(submitted.rows().stream().allMatch(row -> row.submittedAt() != null));
         assertThrows(BizException.class, () -> gradeService.saveDraft(draft.id(),
-                new SaveGradesRequest(entries)), "提交后教师不能改分");
+                new SaveGradesRequest(remainingEntries)), "全部提交后教师不能改分");
 
         loginAs("jwc");
         GradeSheetView returned = gradeService.review(draft.id(), new ReviewRequest("RETURN", "请核对期末成绩来源"));
         assertEquals("DRAFT", returned.info().gradeStatus());
         assertEquals("请核对期末成绩来源", returned.info().reviewRemark());
+        assertTrue(returned.rows().stream().allMatch(row -> row.submittedAt() == null),
+                "退回后学生成绩恢复为未提交，可继续逐人修改和提交");
 
         loginAs("T2005");
         GradeSheetView resubmitted = gradeService.submit(draft.id());
         assertEquals("SUBMITTED", resubmitted.info().gradeStatus());
+        assertTrue(resubmitted.rows().stream().allMatch(row -> row.submittedAt() != null));
         loginAs("jwc");
         GradeSheetView published = gradeService.review(draft.id(), new ReviewRequest("APPROVE", ""));
         assertEquals("PUBLISHED", published.info().gradeStatus());
@@ -153,6 +190,8 @@ class WorkflowIntegrationTest {
         loginAs("jwc");
         GradeSheetView reopened = gradeService.reopen(draft.id(), new ReopenRequest("平时成绩录入有误，需更正后重发"));
         assertEquals("DRAFT", reopened.info().gradeStatus());
+        assertTrue(reopened.rows().stream().allMatch(row -> row.submittedAt() == null),
+                "撤回重审后所有学生成绩恢复为可编辑的未提交状态");
         AuthContext.set(new AuthContext.LoginUser(studentUser.id(), studentUser.username(), studentUser.displayName(),
                 studentUser.role(), studentUser.studentId(), null, "127.0.0.1"));
         assertTrue(gradeService.myGrades(3L).stream().noneMatch(g -> g.teachingClassId().equals(draft.id())),

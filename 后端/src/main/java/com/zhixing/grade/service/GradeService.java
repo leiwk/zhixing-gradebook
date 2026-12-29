@@ -82,6 +82,10 @@ public class GradeService {
             if (!rowMap.containsKey(entry.gradeId())) {
                 throw BizException.badRequest("成绩记录不属于当前教学班，请刷新后重试");
             }
+            GradeRowView existing = rowMap.get(entry.gradeId());
+            if (existing.submittedAt() != null) {
+                throw BizException.conflict(existing.studentName() + " 的成绩已提交审核，不能修改");
+            }
             BigDecimal usual = ScoreCalculator.normalize(entry.usualScore(), "平时成绩");
             BigDecimal midterm = ScoreCalculator.normalize(entry.midtermScore(), "期中成绩");
             BigDecimal finalScore = ScoreCalculator.normalize(entry.finalScore(), "期末成绩");
@@ -98,8 +102,11 @@ public class GradeService {
             ScoreCalculator.Outcome outcome = ScoreCalculator.tryCalculate(tc.usualWeight(), tc.midtermWeight(),
                     tc.finalWeight(), usual, midterm, finalScore);
             String remark = entry.remark() == null || entry.remark().isBlank() ? null : entry.remark().trim();
-            teachingRepository.updateGrade(id, entry.gradeId(), usual, midterm, finalScore, outcome, remark,
+            int updated = teachingRepository.updateGrade(id, entry.gradeId(), usual, midterm, finalScore, outcome, remark,
                     user.id(), now);
+            if (updated == 0) {
+                throw BizException.conflict(existing.studentName() + " 的成绩已提交审核，不能修改");
+            }
         }
         auditService.log("成绩管理", "SAVE_GRADES", "保存成绩草稿：" + tc.courseName() + "（" + tc.className() + "），共 "
                 + request.entries().size() + " 条");
@@ -114,19 +121,78 @@ public class GradeService {
         }
         TeachingClassView tc = teachingService.requireVisible(id);
         if (!"DRAFT".equals(tc.gradeStatus())) {
-            throw BizException.conflict("当前教学班不是草稿状态，不能重复提交");
+            throw BizException.conflict("当前教学班不是草稿状态，不能提交待审核");
         }
         List<GradeRowView> rows = teachingRepository.listGradeRows(id);
         if (rows.isEmpty()) {
             throw BizException.badRequest("教学班没有学生，不能提交成绩");
         }
-        long missing = rows.stream().filter(r -> r.totalScore() == null).count();
-        if (missing > 0) {
-            throw BizException.badRequest("尚有 " + missing + " 名学生的成绩未录入完整，不能提交审核");
+        List<GradeRowView> ready = rows.stream()
+                .filter(row -> row.submittedAt() == null && row.totalScore() != null)
+                .toList();
+        if (ready.isEmpty()) {
+            boolean nothingEntered = rows.stream().allMatch(row -> row.submittedAt() == null);
+            throw BizException.badRequest(nothingEntered
+                    ? "还没有填写完整的学生成绩，不能提交"
+                    : "没有待提交的完整学生成绩");
         }
-        teachingRepository.markSubmitted(id, LocalDateTime.now());
-        auditService.log("成绩管理", "SUBMIT_GRADES",
-                "提交 " + tc.courseName() + "（" + tc.className() + "）成绩，等待教务审核");
+        LocalDateTime now = LocalDateTime.now();
+        for (GradeRowView row : ready) {
+            int updated = teachingRepository.markGradeSubmitted(id, row.id(), now);
+            if (updated == 0) {
+                throw BizException.conflict("成绩记录状态已变化，请刷新后重试");
+            }
+        }
+        long remaining = teachingRepository.countUnsubmittedGrades(id);
+        auditService.log("成绩管理", "SUBMIT_STUDENT_GRADE",
+                "提交 " + tc.courseName() + "（" + tc.className() + "）成绩，本次提交 " + ready.size()
+                        + " 人，剩余 " + remaining + " 人未提交");
+        if (remaining == 0) {
+            teachingRepository.markSubmitted(id, now);
+            auditService.log("成绩管理", "SUBMIT_GRADES",
+                    "全部学生成绩已提交 " + tc.courseName() + "（" + tc.className() + "），等待教务审核");
+        }
+        return sheet(id);
+    }
+
+    /**
+     * 逐人提交：每一位学生只要自己的计权分项齐全即可单独提交，不要求其他学生已填写。
+     * 当最后一位学生提交后，教学班自动进入 SUBMITTED 状态，交给教务审核。
+     */
+    @Transactional
+    public GradeSheetView submitGrade(long id, long gradeId) {
+        AuthContext.LoginUser user = AuthContext.require();
+        if (!"TEACHER".equals(user.role())) {
+            throw BizException.forbidden("只有授课教师可以提交学生成绩");
+        }
+        TeachingClassView tc = teachingService.requireVisible(id);
+        if (!"DRAFT".equals(tc.gradeStatus())) {
+            throw BizException.conflict("当前教学班不是草稿状态，不能提交学生成绩");
+        }
+        GradeRowView row = teachingRepository.listGradeRows(id).stream()
+                .filter(r -> r.id().equals(gradeId))
+                .findFirst()
+                .orElseThrow(() -> BizException.badRequest("成绩记录不属于当前教学班，请刷新后重试"));
+        if (row.submittedAt() != null) {
+            throw BizException.conflict(row.studentName() + " 的成绩已提交，不能重复提交");
+        }
+        if (row.totalScore() == null) {
+            throw BizException.badRequest(row.studentName() + " 的平时分、考试分等计权成绩尚未填写完整，不能提交");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        int updated = teachingRepository.markGradeSubmitted(id, gradeId, now);
+        if (updated == 0) {
+            throw BizException.conflict("成绩记录状态已变化，请刷新后重试");
+        }
+        auditService.log("成绩管理", "SUBMIT_STUDENT_GRADE",
+                "提交 " + tc.courseName() + "（" + tc.className() + "）学生 " + row.studentName() + "（"
+                        + row.studentNo() + "）的成绩，等待教务审核");
+        long remaining = teachingRepository.countUnsubmittedGrades(id);
+        if (remaining == 0) {
+            teachingRepository.markSubmitted(id, now);
+            auditService.log("成绩管理", "SUBMIT_GRADES",
+                    "全部学生成绩已提交 " + tc.courseName() + "（" + tc.className() + "），等待教务审核");
+        }
         return sheet(id);
     }
 
@@ -151,6 +217,7 @@ public class GradeService {
                 throw BizException.badRequest("退回成绩时必须填写审核意见");
             }
             teachingRepository.markReturned(id, remark);
+            teachingRepository.clearGradeSubmissions(id);
             auditService.log("成绩管理", "REVIEW_RETURN",
                     "退回 " + tc.courseName() + "（" + tc.className() + "）成绩：" + remark);
         } else {
@@ -171,6 +238,7 @@ public class GradeService {
         }
         String remark = request.remark().trim();
         teachingRepository.markReopened(id, remark);
+        teachingRepository.clearGradeSubmissions(id);
         auditService.log("成绩管理", "REOPEN_GRADES",
                 "撤回已发布成绩 " + tc.courseName() + "（" + tc.className() + "），原因：" + remark);
         return sheet(id);

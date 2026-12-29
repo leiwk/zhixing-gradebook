@@ -15,7 +15,7 @@
 | 认证与工作台 | 账号密码登录、PBKDF2 加盐哈希、HMAC-SHA256 令牌、修改密码、按角色展示工作台 |
 | 基础数据 | 专业、行政班、学生、教师、课程、学期 CRUD；学生/教师账号自动同步；关联删除保护 |
 | 教学运行 | 教学班创建、调课、教师/行政班/教室排课冲突校验、在籍学生自动生成选课与空白成绩 |
-| 成绩流转 | 教师录入/保存草稿 → 提交审核 → 教务通过发布/退回修改 → 已发布成绩撤回重审；全程操作日志 |
+| 成绩流转 | 教师录入/保存草稿 → 每个学生填写完整平时分、考试分等计权分项后可**逐人提交**（不必等其他学生）→ 全部学生提交后教学班进入待审核 → 教务通过发布/退回修改 → 已发布成绩撤回重审；全程操作日志 |
 | 成绩计算 | 课程自定义平时/期中/期末权重（合计 100%），自动计算总评、五级等级与绩点；未完成分项保留为空 |
 | 学生服务 | 查看本人已发布成绩、学期与累计 GPA、加权平均分、已获学分、成绩单（可打印/保存 PDF）、周课表 |
 | 数据分析 | 五级分布、平均分/及格率/优秀率、教学班成绩明细、班级排行、多学期趋势、学业预警名单 |
@@ -159,16 +159,17 @@ mvn spring-boot:run
 | GET | `/api/auth/me`；PUT `/api/auth/password` | 已登录 | 当前用户档案；修改本人密码 |
 | GET | `/api/dashboard` | 已登录 | 角色化工作台数据 |
 | GET/POST/PUT/DELETE | `/api/teaching-classes...` | 读：已登录并按角色过滤；写：ADMIN/ACADEMIC | 教学班列表、详情、新建、调课、删除 |
-| GET | `/api/teaching-classes/{id}/sheet` | ADMIN/ACADEMIC/TEACHER | 成绩明细（教师仅本人教学班） |
-| PUT | `/api/teaching-classes/{id}/grades` | TEACHER | 保存成绩草稿（仅本人 DRAFT） |
-| POST | `/api/teaching-classes/{id}/submit` | TEACHER | 提交审核（校验成绩完整） |
+| GET | `/api/teaching-classes/{id}/sheet` | ADMIN/ACADEMIC/TEACHER | 成绩明细（教师仅本人教学班；每行含 submittedAt） |
+| PUT | `/api/teaching-classes/{id}/grades` | TEACHER | 保存成绩草稿（仅本人 DRAFT，已提交学生不能再改） |
+| POST | `/api/teaching-classes/{id}/grades/{gradeId}/submit` | TEACHER | 逐人提交：该生平时的分项全部完整即可提交，不等待其他学生 |
+| POST | `/api/teaching-classes/{id}/submit` | TEACHER | 批量提交所有已填写完整的学生；未完整者仍可继续录入，全部提交后进入 SUBMITTED |
 | POST | `/api/teaching-classes/{id}/review` | ACADEMIC | `APPROVE` 通过发布 / `RETURN` 退回（必填意见） |
 | POST | `/api/teaching-classes/{id}/reopen` | ACADEMIC | 撤回重审（必填原因） |
 | GET | `/api/my/grades`；`/api/my/transcript` | STUDENT | 本人已发布成绩、成绩单与 GPA |
 | GET | `/api/analytics/overview` | ADMIN/ACADEMIC/TEACHER | 分布、课程明细、班级排行、趋势、预警 |
 | GET | `/api/health` | 公开 | 健康检查 |
 
-完整 48 个接口映射可按控制器源码查看：`后端/src/main/java/com/zhixing/grade/controller/`。
+完整 49 个接口映射可按控制器源码查看：`后端/src/main/java/com/zhixing/grade/controller/`。
 
 ## 六、测试与验证结果
 
@@ -224,7 +225,7 @@ git push -u origin main
 - **后端启动提示 Java 版本不对？** Spring Boot 4 需要 Java 17+，本项目使用 Java 21，请设置 `JAVA_HOME` 并确认 `mvn -v` 显示 Java 21。
 - **登录提示用户名或密码错误？** 演示账号区分大小写：`admin` / `Admin@123`、`jwc` / `Jwc@123`、`T2005` / `Teacher@123`、`2025010101` / `Student@123`；如已重置密码，请使用新密码。
 - **为什么学生看不到某门成绩？** 只有教学班成绩状态为“已发布（PUBLISHED）”且总评完整的课程才会出现在学生端；草稿与待审核均不可见。
-- **如何演示完整审批流程？** 用 `T2005` 登录 → “我的教学班” → 对“嵌入式系统设计实践（计算机科学与技术2025级01班）”草稿点“继续录入” → 补全 6 名未录学生成绩 → 保存草稿 → 提交审核；再用 `jwc` 登录 → “成绩审核” → 搜索并审核通过。演示后重启 H2 后端或 `docker compose down -v` 可恢复初始数据。
+- **如何演示完整审批流程？** 用 `T2005` 登录 → “我的教学班” → 对“嵌入式系统设计实践（计算机科学与技术2025级01班）”草稿点“继续录入”。已录入完整的学生行可单独点“提交”（未填完整平时分和考试分时按钮不可用）；补录其他学生并逐个提交，或点“提交已填完学生”批量提交所有完整行。未提交的学生保持可编辑；全部 12 人提交后教学班自动变为“待审核”。再用 `jwc` 登录 → “成绩审核” / 直接打开该教学班 → 审核通过并发布。演示后重启 H2 后端或 `docker compose down -v` 可恢复初始数据。
 
 ---
 

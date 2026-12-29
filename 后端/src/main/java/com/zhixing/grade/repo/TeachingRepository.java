@@ -55,7 +55,7 @@ public class TeachingRepository {
             rs.getLong("id"), rs.getLong("student_id"), rs.getString("student_no"), rs.getString("student_name"),
             rs.getBigDecimal("usual_score"), rs.getBigDecimal("midterm_score"), rs.getBigDecimal("final_score"),
             rs.getBigDecimal("total_score"), rs.getBigDecimal("grade_point"), rs.getString("letter_grade"),
-            rs.getString("remark"), JdbcRows.dateTime(rs, "updated_at"));
+            rs.getString("remark"), JdbcRows.dateTime(rs, "updated_at"), JdbcRows.dateTime(rs, "submitted_at"));
 
     private static final RowMapper<MyGradeView> MY_GRADE = (rs, n) -> new MyGradeView(
             rs.getLong("id"), rs.getLong("tc_id"), rs.getString("course_code"), rs.getString("course_name"),
@@ -130,7 +130,7 @@ public class TeachingRepository {
         return jdbc.sql("""
                         SELECT g.id, g.student_id, s.student_no, s.name AS student_name,
                                g.usual_score, g.midterm_score, g.final_score, g.total_score,
-                               g.grade_point, g.letter_grade, g.remark, g.updated_at
+                               g.grade_point, g.letter_grade, g.remark, g.updated_at, g.submitted_at
                         FROM grades g JOIN students s ON s.id = g.student_id
                         WHERE g.teaching_class_id = ? ORDER BY s.student_no
                         """).param(teachingClassId).query(GRADE_ROW).list();
@@ -145,7 +145,7 @@ public class TeachingRepository {
         return jdbc.sql("""
                         UPDATE grades SET usual_score = ?, midterm_score = ?, final_score = ?, total_score = ?,
                                grade_point = ?, letter_grade = ?, remark = ?, updated_by = ?, updated_at = ?
-                        WHERE id = ? AND teaching_class_id = ?
+                        WHERE id = ? AND teaching_class_id = ? AND submitted_at IS NULL
                         """).params(usual, midterm, finalScore, total, point, letter, remark, userId, now,
                         gradeId, teachingClassId).update();
     }
@@ -153,6 +153,23 @@ public class TeachingRepository {
     public void markSubmitted(long id, LocalDateTime now) {
         jdbc.sql("UPDATE teaching_classes SET grade_status = 'SUBMITTED', submitted_at = ?, published_at = NULL, review_remark = NULL WHERE id = ?")
                 .params(now, id).update();
+    }
+
+    /** 提交一名学生的成绩；只有尚未提交过的成绩行会被更新。 */
+    public int markGradeSubmitted(long teachingClassId, long gradeId, LocalDateTime now) {
+        return jdbc.sql("UPDATE grades SET submitted_at = ? WHERE id = ? AND teaching_class_id = ? AND submitted_at IS NULL")
+                .params(now, gradeId, teachingClassId).update();
+    }
+
+    public long countUnsubmittedGrades(long teachingClassId) {
+        return jdbc.sql("SELECT COUNT(*) FROM grades WHERE teaching_class_id = ? AND submitted_at IS NULL")
+                .param(teachingClassId).query(Long.class).single();
+    }
+
+    /** 教务退回或撤回后，所有学生成绩恢复为可编辑状态，需重新逐人提交。 */
+    public void clearGradeSubmissions(long teachingClassId) {
+        jdbc.sql("UPDATE grades SET submitted_at = NULL WHERE teaching_class_id = ?")
+                .param(teachingClassId).update();
     }
 
     public void markPublished(long id, LocalDateTime now) {

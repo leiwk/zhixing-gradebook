@@ -78,6 +78,7 @@ export const ACTION_LABELS: Record<string, string> = {
   UPDATE_OFFERING: '调整排课',
   DELETE_OFFERING: '删除教学班',
   SAVE_GRADES: '保存成绩草稿',
+  SUBMIT_STUDENT_GRADE: '提交学生成绩',
   SUBMIT_GRADES: '提交成绩',
   REVIEW_APPROVE: '审核并发布成绩',
   REVIEW_RETURN: '退回成绩',
