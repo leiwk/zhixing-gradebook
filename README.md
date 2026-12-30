@@ -49,12 +49,12 @@
 大学成绩管理系统/
 ├─ 后端/                     Spring Boot 4 后端（Maven，JDK 21）
 │  ├─ pom.xml、Dockerfile
-│  └─ src/main/java/com/zhixing/grade/
-│     ├─ common/ config/ controller/ model/ repo/ service/
+│  └─ src/main/java/com/zhixing/chengji/
+│     ├─ gonggong/ peizhi/ kongzhiqi/ moxing/ cangku/ fuwu/
 │     └─ resources/ application*.yml、db/schema.sql、db/data.sql
 ├─ 前端/                     Vue 3 + TypeScript + Vite 前端
 │  ├─ package.json、vite.config.ts、Dockerfile、nginx.conf
-│  └─ src/ api/ stores/ router/ layout/ components/ views/ utils/ styles/
+│  └─ src/ jiekou/ zhuangtai/ luyou/ buju/ zujian/ shitu/ gongju/ yangshi/
 ├─ 数据库/
 │  ├─ 建表语句.sql            11 张表、外键、唯一键、CHECK、索引
 │  └─ 测试数据.sql            确定性全量测试数据（MySQL 版本）
@@ -171,11 +171,11 @@ mvn spring-boot:run
 | GET | `/api/analytics/overview` | ADMIN/ACADEMIC/TEACHER | 分布、课程明细、班级排行、趋势、预警 |
 | GET | `/api/health` | 公开 | 健康检查 |
 
-完整 49 个接口映射可按控制器源码查看：`后端/src/main/java/com/zhixing/grade/controller/`。
+完整 49 个接口映射可按控制器源码查看：`后端/src/main/java/com/zhixing/chengji/kongzhiqi/`。
 
 ## 六、测试与验证结果
 
-- 后端自动化测试：**13 / 13 通过**（`ScoreCalculatorTest` 5 个 + `WorkflowIntegrationTest` 8 个，Maven `mvn test`）。
+- 后端自动化测试：**13 / 13 通过**（`ChengjiJisuanqiCeshi` 5 个 + `GongzuoliuJichengCeshi` 8 个，Maven `mvn test`）。
 - 数据库：`数据库/建表语句.sql`、`数据库/测试数据.sql` 在隔离 MySQL 8.0.46 实例实际导入成功；H2 测试/开发环境每次启动自动完成建表与种子载入。
 - 前端：`vue-tsc --noEmit` 0 错误；`vite build` 成功（1698 个模块，主 JS gzip 约 353KB）。
 - 浏览器端到端：Playwright-core + Edge 完成四角色主要页面巡检、管理员新建/删除专业、教师补录 12 个空成绩→保存→提交、教务审核通过发布、学生成绩单、移动端 390×844 抽屉导航与横向溢出检查；无 console/page error。
