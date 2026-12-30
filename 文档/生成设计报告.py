@@ -584,7 +584,7 @@ def write_intro(r: ReportBuilder):
         "**数据驱动**：提供成绩等级分布、多学期趋势、教学班/班级排行、课程成绩明细与学业预警名单，为课程建设、班级学情分析和学业帮扶提供依据。",
         "**界面简洁实用**：Vue 3 单页应用配合 Element Plus 组件，采用蓝白配色的后台管理界面和响应式布局，提供加载、空状态、错误提示和二次确认等交互，兼顾桌面端与移动端。",
     ])
-    r.p("项目采用 Spring Boot 4.2.1 + Vue 3.5 + MySQL 8.4（开发与测试环境使用 H2）实现。后端共 35 个 Java 源文件、约 3299 行代码，提供 48 个接口映射；前端共 34 个 Vue/TypeScript 文件、约 8775 行代码。种子数据覆盖 4 个专业、12 个行政班、144 名学生、18 名教师、45 门课程、164 个账号、112 个教学班、1344 条选课及成绩记录，并包含 3 个学期的完整业务数据，能够支撑四类角色的主要功能场景演示与验收。")
+    r.p("项目采用 Spring Boot 4.2.1 + Vue 3.5 + MySQL 8.4（开发与测试环境使用 H2）实现。后端共 35 个 Java 源文件、约 3299 行代码，提供 49 个接口映射；前端共 34 个 Vue/TypeScript 文件、约 8775 行代码。种子数据覆盖 4 个专业、12 个行政班、144 名学生、18 名教师、45 门课程、164 个账号、112 个教学班、1344 条选课及成绩记录，并包含 3 个学期的完整业务数据，能够支撑四类角色的主要功能场景演示与验收。")
 
     r.h2("1.2 系统开发环境")
     r.p("本项目在 Windows 11 环境下完成开发、编译与浏览器验收，同时提供面向 Docker 的 Linux 运行配置。具体开发、构建与测试环境如表1-1所示。")
@@ -609,7 +609,7 @@ def write_intro(r: ReportBuilder):
     r.p("**Spring Boot 4 与 Spring MVC。**后端以 Spring Boot 4.2.1 作为基础框架，采用嵌入式 Tomcat 11，利用自动配置和 Starter 依赖完成 Web、校验、数据访问和测试基础设施的装配。控制器负责参数接收与响应封装，业务规则集中在 Service 层，便于测试与复用。")
     r.p("**Spring JDBC 与 JdbcClient。**项目没有引入 ORM 框架，而是使用 Spring Framework 7 提供的 JdbcClient 直接编写 SQL。Repository 通过 RowMapper 将结果集映射为 Java record，通过 JdbcClient 的参数绑定避免 SQL 注入，通过 GeneratedKeyHolder 获取自增主键，并使用 @Transactional 保证成绩保存、提交、审核等多步操作的原子性。这种方案对课程设计规模而言更加透明，也便于在报告中直接说明持久层设计与数据库约束的对应关系。")
     r.p("**双数据库与 SQL 初始化。**开发与自动化测试使用 H2 的 MySQL 兼容模式，Spring SQL Init 在启动时加载 classpath 下的 schema.sql 与 data.sql，实现零配置启动；Docker 部署使用 MySQL 8.4，通过数据库官方镜像的 /docker-entrypoint-initdb.d 机制挂载建表语句和测试数据脚本。两种数据库共用同一份表结构，种子生成脚本额外为 H2 追加显式主键后的自增序列同步语句。")
-    r.p("**认证与安全。**用户口令使用 PBKDF2WithHmacSHA256 进行 120000 次迭代哈希，每个新密码使用 16 字节随机盐，数据库不存储明文。登录成功后签发使用 HMAC-SHA256 签名的无状态令牌，载荷包含用户编号、过期时间与随机数，有效期默认 8 小时；AuthInterceptor 统一校验令牌、账号状态与角色注解 @RequireRole，业务层继续校验数据归属。")
+    r.p("**认证与安全。**用户口令使用 PBKDF2WithHmacSHA256 进行 120000 次迭代哈希，每个新密码使用 16 字节随机盐，数据库不存储明文。登录成功后签发使用 HMAC-SHA256 签名的无状态令牌，载荷包含用户编号、过期时间与随机数，有效期默认 8 小时；RenzhengLanjieqi 统一校验令牌、账号状态与角色注解 @XuyaoJuese，业务层继续校验数据归属。")
     r.p("**Vue 3、TypeScript 与组件化前端。**前端使用 Vue 3 组合式 API 与 <script setup> 编写，Pinia 管理登录状态，Vue Router 通过路由元信息实现角色访问控制与路由级懒加载，Element Plus 提供表格、表单、弹窗与消息反馈。Vite 7 负责开发服务器、代理与生产构建，TypeScript 5.9 保证组件与接口数据的类型一致性。页面样式采用手写 CSS 设计系统，不依赖外部在线字体和图片资源，保证离线演示稳定。")
     r.p("**测试与验收工具。**后端使用 JUnit 5 与 Spring Boot Test 编写纯计算单元测试和带事务回滚的业务集成测试；浏览器端使用 Playwright-core 驱动本机 Microsoft Edge，按管理员、教务、教师、学生四种身份完成页面巡检、真实表单交互和 390×844 移动端视口检查，并自动收集控制台错误和横向溢出指标。")
     r.p("**Docker、Nginx 与持续集成。**后端镜像采用 Maven + Eclipse Temurin 多阶段构建，前端镜像采用 Node + Nginx 多阶段构建；Nginx 托管静态资源、执行 SPA history 回退并将 /api 反向代理到后端；Compose 编排 MySQL、后端与前端三个服务及命名数据卷。项目同时提供 GitHub Actions 工作流，在具备 Docker 的 Ubuntu 运行器上执行测试、构建与 Compose 冒烟。")
@@ -623,7 +623,7 @@ def write_requirements(r: ReportBuilder):
     r.h2("2.1 功能需求")
     r.p("系统设置四类角色，彼此职责分离又围绕同一成绩流程协作。各角色的主要职责与数据访问范围如表2-1所示。")
     r.table("角色权限与数据范围设计", ["角色", "主要职责", "数据范围与边界"], [
-        ["管理员", "维护专业、班级、学生、教师、课程、学期等基础数据；新增管理账号、启停用账号、重置密码；查看教学班、成绩与分析；查看操作日志", "全局数据；不代替教师录入或教务审核，业务接口上由 @RequireRole 与 Service 双重限制"],
+        ["管理员", "维护专业、班级、学生、教师、课程、学期等基础数据；新增管理账号、启停用账号、重置密码；查看教学班、成绩与分析；查看操作日志", "全局数据；不代替教师录入或教务审核，业务接口上由 @XuyaoJuese 与 Service 双重限制"],
         ["教务人员", "管理教学班与排课；审核通过、退回、撤回重审成绩；查看并分析全校已发布成绩、学业预警名单", "全局教学数据；不负责基础数据增删改和用户管理"],
         ["授课教师", "查看本人教学班与学生名单；按课程权重录入、保存草稿、提交本人课程成绩；查看本人课程成绩分析", "仅本人任教教学班；不能修改非本人教学班，不能审核本人提交的成绩"],
         ["学生", "查看本人已发布课程成绩、学期加权绩点与成绩单；查看本专业本班本学期课表", "仅本人成绩与本班课表；草稿、待审核成绩完全不可见"],
@@ -640,7 +640,7 @@ def write_requirements(r: ReportBuilder):
     r.p("为保证业务规则一致，系统明确以下关键约束，并在实现中由前后端共同落实，其中不可绕过的校验全部放在服务端：", indent=True)
     r.bullets([
         "课程平时、期中、期末三项权重由课程档案定义，必须为非负数且总和为 100%；未设置权重的分项不参与计算，教师无需填写。",
-        "成绩草稿允许部分学生或部分分项为空；提交审核前必须保证教学班不存在总评为空的学生，且教学班至少有一名学生。",
+        "成绩草稿允许部分学生或部分分项为空；每位学生只要自己的全部计权分项填写完整即可单独提交，不需要等其他学生；全部学生都提交后教学班才自动进入待审核。",
         "仅 DRAFT 状态的授课教师可修改成绩；SUBMITTED 状态锁定，等待教务审核；PUBLISHED 状态学生可见。",
         "教务退回必须填写审核意见；撤回已发布成绩必须填写原因；撤回或退回后成绩恢复为 DRAFT，原成绩保留，待教师修改并重新提交、审核通过后再次发布。",
         "排课冲突判定考虑同一学期、同一星期、节次区间重叠以及教学周区间重叠；容量不得小于该行政班在籍学生数；已有成绩录入的教学班不可调整排课。",
@@ -651,7 +651,7 @@ def write_requirements(r: ReportBuilder):
 
     r.h2("2.2 非功能需求")
     r.p("**安全性与隐私。**所有非登录接口须携带有效令牌；密码使用带盐慢哈希，令牌签名使用独立服务端密钥并设置过期时间；角色权限在拦截器统一校验，数据范围在服务层二次校验，避免仅靠前端隐藏按钮造成的越权风险。参数使用 Jakarta Bean Validation 校验，输入长度与取值范围受限；错误响应不返回堆栈和数据库细节。日志中不记录密码、令牌等敏感信息。")
-    r.p("**数据一致性与可追溯性。**数据库采用 InnoDB 事务与外键约束，服务层在成绩保存、提交、审核、删除、创建教学班等跨表操作上使用 @Transactional。成绩计算统一由 ScoreCalculator 完成，避免前端试算与后端落库口径不一致。所有关键写操作写入 operation_logs，包含操作人、角色、模块、动作、详情、来源 IP 与时间。")
+    r.p("**数据一致性与可追溯性。**数据库采用 InnoDB 事务与外键约束，服务层在成绩保存、提交、审核、删除、创建教学班等跨表操作上使用 @Transactional。成绩计算统一由 ChengjiJisuanqi 完成，避免前端试算与后端落库口径不一致。所有关键写操作写入 operation_logs，包含操作人、角色、模块、动作、详情、来源 IP 与时间。")
     r.p("**易用性与响应式。**系统遵循现代 Web 应用交互规范：表单有必填标识和提示；危险操作有二次确认；状态使用一致的语义色标签；列表提供加载态、空状态、错误提示和分页；成绩录入页显示录入进度、未保存标记、逐行试算和行内校验；布局在 1200px、900px、640px 等断点自适应，移动端使用抽屉式导航，数据表格可横向滚动。")
     r.p("**性能与可维护性。**数据库为外键、状态和常用查询列建立索引；列表请求使用分页；前端按路由懒加载，生产构建压缩后主包约 353KB（gzip），避免首次加载全部业务页面。后端采用分层架构，公共响应、异常处理、认证、审计、成绩计算等横切逻辑集中封装，新增业务模块可按 Controller → Service → Repository 的模式扩展。")
     r.p("**兼容性与可部署性。**前端面向现代 Chromium、Firefox、Safari 等支持 ES2022 的浏览器；后端仅依赖标准 Java 21 与数据库，开发时使用 H2 实现零配置启动，部署时通过环境变量切换 MySQL 与密钥，同一套源代码可运行于 Windows、Linux 和 Docker。系统对时区统一采用 Asia/Shanghai，避免跨时区成绩发布时间显示异常。")
@@ -673,8 +673,8 @@ def write_design(r: ReportBuilder):
     r.p("系统模块划分为六个部分：认证与工作台模块负责身份认证与角色化入口；基础数据模块管理专业、班级、学生、教师、课程、学期；教学运行模块维护教学班、排课与选课名单；成绩管理模块实现录入、提交、审核、退回与撤回；学业服务模块提供个人成绩、成绩单、GPA 与课表；分析与系统治理模块提供成绩统计、学业预警、用户管理与操作日志。模块之间通过主键关联、服务调用和统一响应衔接，不共享可变全局状态。")
 
     r.h3("3.2.1 表现层设计（接口设计）")
-    r.p("后端对外提供 48 个接口映射，统一使用 /api 前缀和 JSON 数据格式。所有成功响应采用统一结构 ApiResponse<T>，包含 success、message、data、timestamp 四个字段；分页结果采用 PageResult<T>，包含 items、total、page、size。错误响应遵循相同外层结构，并根据情况返回 400、401、403、404、409 或 500 状态码。")
-    r.p("除 /api/auth/login 与 /api/health 外，所有 /api/** 请求均经过 AuthInterceptor：从 Authorization: Bearer <token> 中读取令牌，验证签名、过期时间与账号状态，将登录用户写入线程级 AuthContext；随后检查 @RequireRole 声明的允许角色。对同一 HTTP 方法路径，服务层还会根据业务归属进一步限制数据范围。主要接口如表3-1所示。")
+    r.p("后端对外提供 49 个接口映射，统一使用 /api 前缀和 JSON 数据格式。所有成功响应采用统一结构 TongyiFanhui<T>，包含 success、message、data、timestamp 四个字段；分页结果采用 FenyeJieguo<T>，包含 items、total、page、size。错误响应遵循相同外层结构，并根据情况返回 400、401、403、404、409 或 500 状态码。")
+    r.p("除 /api/auth/login 与 /api/health 外，所有 /api/** 请求均经过 RenzhengLanjieqi：从 Authorization: Bearer <token> 中读取令牌，验证签名、过期时间与账号状态，将登录用户写入线程级 RenzhengShangxiawen；随后检查 @XuyaoJuese 声明的允许角色。对同一 HTTP 方法路径，服务层还会根据业务归属进一步限制数据范围。主要接口如表3-1所示。")
     r.table("主要 REST 接口设计", ["模块", "方法与路径", "允许角色", "说明"], [
         ["认证", "POST /api/auth/login", "公开", "校验用户名与密码，更新最近登录时间并签发令牌"],
         ["认证", "GET /api/auth/me；PUT /api/auth/password", "已登录", "获取当前用户档案；校验原密码后修改本人密码"],
@@ -684,7 +684,7 @@ def write_design(r: ReportBuilder):
         ["教学班", "POST/PUT/DELETE /api/teaching-classes", "ADMIN、ACADEMIC", "创建、调整排课、删除；执行排课冲突校验与草稿态限制"],
         ["成绩录入", "GET /api/teaching-classes/{id}/sheet", "ADMIN、ACADEMIC、TEACHER", "查看成绩明细表；学生不可访问，教师只可查看本人教学班"],
         ["成绩录入", "PUT /api/teaching-classes/{id}/grades", "TEACHER", "保存成绩草稿：权重计算总评、绩点与等级；仅本人 DRAFT 可操作"],
-        ["成绩流转", "POST /api/teaching-classes/{id}/submit", "TEACHER", "提交审核：校验所有学生总评完整后状态改为 SUBMITTED"],
+        ["成绩流转", "POST /api/teaching-classes/{id}/submit；POST .../grades/{gradeId}/submit", "TEACHER", "逐人提交：该生计权分项完整即可提交；全部学生提交后状态改为 SUBMITTED"],
         ["成绩审核", "POST /api/teaching-classes/{id}/review", "ACADEMIC", "decision=APPROVE 通过并发布；RETURN 退回且必须填写意见"],
         ["成绩审核", "POST /api/teaching-classes/{id}/reopen", "ACADEMIC", "已发布成绩撤回重审，状态恢复 DRAFT 并暂停展示"],
         ["学生服务", "GET /api/my/grades；GET /api/my/transcript", "STUDENT", "仅返回本人已发布课程；成绩单按学期分组并计算 GPA"],
@@ -694,9 +694,9 @@ def write_design(r: ReportBuilder):
     r.p("前端通过 src/api/http.ts 统一封装 fetch 请求，自动在请求头附带令牌，检查响应体 success 标志，对 401 统一清理会话并跳转登录页。路由 meta.roles 声明页面允许的角色，全局前置守卫在路由跳转前校验登录状态与角色权限；页面功能按钮再根据当前角色和业务状态显示，但前端的隐藏只是体验优化，真正的权限判断始终在后端完成。")
 
     r.h3("3.2.2 业务层设计（核心业务逻辑与实现）")
-    r.p("**成绩计算口径。**每门课程在 courses 表中保存平时、期中、期末三项权重 w_u、w_m、w_f，满足 w_u+w_m+w_f=100。教师录入的分项成绩经 ScoreCalculator 统一校验为非空或 0～100 的两位小数，总评计算公式为：")
+    r.p("**成绩计算口径。**每门课程在 courses 表中保存平时、期中、期末三项权重 w_u、w_m、w_f，满足 w_u+w_m+w_f=100。教师录入的分项成绩经 ChengjiJisuanqi 统一校验为非空或 0～100 的两位小数，总评计算公式为：")
     r.p("总评 =（平时 × w_u + 期中 × w_m + 期末 × w_f）÷ 100，四舍五入保留两位小数。", indent=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-    r.p("若某分项权重为 0，则该分项不要求填写，也不参与总评。保存草稿时，若任一有权重的分项缺失，则总评、绩点、等级均置为空，并由页面即时提示；仅当全部计权分项完整时才写入三者的计算结果。提交审核时再次检查所有学生总评非空，防止前端绕过或数据异常时提交不完整成绩。五级制绩点换算规则如表3-2所示，总评按 90、80、70、60 四个边界划分，均采用“大于等于”判断。")
+    r.p("若某分项权重为 0，则该分项不要求填写，也不参与总评。保存草稿时，若任一有权重的分项缺失，则总评、绩点、等级均置为空，并由页面即时提示；仅当全部计权分项完整时才写入三者的计算结果。每位学生提交时再次检查该生的全部计权分项和总评非空，防止通过前端绕过或异常数据提交不完整成绩；不要求其他学生已填写完整。五级制绩点换算规则如表3-2所示，总评按 90、80、70、60 四个边界划分，均采用“大于等于”判断。")
     r.table("百分制总评与五级制绩点换算", ["等级", "总评分数区间", "绩点", "学业含义"], [
         ["优秀", "90 ≤ 总评 ≤ 100", "4.00", "表现优秀，计入通过学分"],
         ["良好", "80 ≤ 总评 < 90", "3.00", "表现良好，计入通过学分"],
@@ -712,21 +712,21 @@ def write_design(r: ReportBuilder):
         "**PUBLISHED（已发布）**：教务审核通过后写入 published_at，学生成绩查询、成绩单、GPA 与各项分析立即可见；如需更正，只能由教务填写原因后撤回重审。",
         "**退回（SUBMITTED → DRAFT）**：必须填写审核意见；退回后保留原成绩供教师修改，重新提交并审核通过后再次发布。",
         "**撤回重审（PUBLISHED → DRAFT）**：必须填写原因；撤回后立即暂停向学生展示该教学班成绩，重新发布后恢复。",
-        "每次保存、提交、审核通过、退回、撤回及相关基础操作均由 AuditService 写入 operation_logs，记录操作人、角色、来源 IP、动作编码与中文详情。",
+        "每次保存、提交、审核通过、退回、撤回及相关基础操作均由 ShenjiFuwu 写入 operation_logs，记录操作人、角色、来源 IP、动作编码与中文详情。",
     ])
-    r.p("状态校验采用显式的服务层判断：GradeService.saveDraft 仅接受 DRAFT；submit 仅接受 DRAFT 且所有总评完整；review 仅接受 SUBMITTED；reopen 仅接受 PUBLISHED。同时，TeachingService.create/update 校验行政班在籍人数与容量、教学班唯一编码以及教师/行政班/教室的排课冲突。冲突算法以同一学期为范围，当星期相同、节次区间 [start_section, end_section] 有交集，且从“1-16周”等文本解析出的教学周范围也有交集时，分别报告授课教师、行政班或教室已被占用。")
-    r.p("**数据范围与事务边界。**TeachingService.scopedViews() 根据当前登录角色返回可见教学班：教师强制过滤 teacher_id 为本人，学生过滤 class_id 为本人所在行政班，管理员与教务可见全部。教务分析接口采用相同的教师范围过滤。写操作均标注 @Transactional：例如创建教学班时插入 teaching_classes 后为所有在籍学生批量插入 enrollments 与 grades，任何一步失败都会回滚，不会出现有教学班而无选课记录的中间状态。")
+    r.p("状态校验采用显式的服务层判断：ChengjiFuwu.saveDraft 仅接受 DRAFT；submit 仅接受 DRAFT 且所有总评完整；review 仅接受 SUBMITTED；reopen 仅接受 PUBLISHED。同时，JiaoxuebanFuwu.create/update 校验行政班在籍人数与容量、教学班唯一编码以及教师/行政班/教室的排课冲突。冲突算法以同一学期为范围，当星期相同、节次区间 [start_section, end_section] 有交集，且从“1-16周”等文本解析出的教学周范围也有交集时，分别报告授课教师、行政班或教室已被占用。")
+    r.p("**数据范围与事务边界。**JiaoxuebanFuwu.scopedViews() 根据当前登录角色返回可见教学班：教师强制过滤 teacher_id 为本人，学生过滤 class_id 为本人所在行政班，管理员与教务可见全部。教务分析接口采用相同的教师范围过滤。写操作均标注 @Transactional：例如创建教学班时插入 teaching_classes 后为所有在籍学生批量插入 enrollments 与 grades，任何一步失败都会回滚，不会出现有教学班而无选课记录的中间状态。")
     r.p("**GPA、成绩单与分析口径。**学生成绩单仅取已发布且有总评的记录，按学期分组，分别计算学期与累计指标：平均绩点 = Σ(课程绩点 × 学分) ÷ Σ学分；加权平均分 = Σ(总评 × 学分) ÷ Σ学分；已获学分为总评不低于 60 分的课程学分之和；不及格门数为总评低于 60 分的记录数。分析服务基于已发布成绩，统计优秀/良好/中等/及格/不及格五个区间、及格率、优秀率、各教学班成绩明细、各行政班排行、跨学期平均分与及格率趋势，以及对有不及格课程学生的学业预警名单。")
 
     r.h3("3.2.3 持久层设计（Repository 接口）")
-    r.p("根据课程设计模板中“持久层设计（Mapper 接口）”的要求，本项目在保持分层思想的前提下，使用 Spring JDBC 的 Repository 组件代替 MyBatis Mapper。每个 Repository 依赖 JdbcClient，使用参数占位符绑定用户输入，避免 SQL 注入；结果集通过 RowMapper 映射为 Models 中定义的不可变 record，不将数据库行直接暴露给前端。表3-3列出了四个主要 Repository 的职责和代表方法。")
+    r.p("根据课程设计模板中“持久层设计（Mapper 接口）”的要求，本项目在保持分层思想的前提下，使用 Spring JDBC 的 Repository 组件代替 MyBatis Mapper。每个 Repository 依赖 JdbcClient，使用参数占位符绑定用户输入，避免 SQL 注入；结果集通过 RowMapper 映射为 ShujuMoxing 中定义的不可变 record，不将数据库行直接暴露给前端。表3-3列出了四个主要 Repository 的职责和代表方法。")
     r.table("Repository 职责与代表方法", ["Repository", "职责", "代表方法", "涉及主要表"], [
-        ["UserRepository", "按用户名/用户编号/关联档案查询用户；新增账号；同步用户名、显示名与启用状态；更新密码与最近登录时间；维护状态", "findByUsername、findById、findByStudentId、insertLinked、updateLinkedIdentity、countActiveAdmins", "users"],
-        ["AcademicRepository", "专业、行政班、学生、教师、课程、学期等基础数据的查询、分页筛选与 CRUD；学期当前标志切换", "listMajors、findStudentByNo、insertCourse、updateSemester、clearCurrentSemesters", "majors、class_groups、students、teachers、courses、semesters"],
-        ["TeachingRepository", "教学班联表查询、排课调整与删除、选课与空白成绩初始化、成绩行查询与更新、状态流转、已发布成绩事实查询", "listViews、insert、enrollStudent、updateGrade、markSubmitted、markPublished、markReturned、markReopened、listStudentPublishedGrades、listPublishedGradeFacts", "teaching_classes、enrollments、grades 及课程/教师/班级/学期"],
-        ["LogRepository", "操作日志插入与按时间倒序查询", "insert、listAll", "operation_logs"],
+        ["YonghuCangku", "按用户名/用户编号/关联档案查询用户；新增账号；同步用户名、显示名与启用状态；更新密码与最近登录时间；维护状态", "findByUsername、findById、findByStudentId、insertLinked、updateLinkedIdentity、countActiveAdmins", "users"],
+        ["JiaowuCangku", "专业、行政班、学生、教师、课程、学期等基础数据的查询、分页筛选与 CRUD；学期当前标志切换", "listMajors、findStudentByNo、insertCourse、updateSemester、clearCurrentSemesters", "majors、class_groups、students、teachers、courses、semesters"],
+        ["JiaoxueCangku", "教学班联表查询、排课调整与删除、选课与空白成绩初始化、成绩行查询与更新、状态流转、已发布成绩事实查询", "listViews、insert、enrollStudent、updateGrade、markSubmitted、markPublished、markReturned、markReopened、listStudentPublishedGrades、listPublishedGradeFacts", "teaching_classes、enrollments、grades 及课程/教师/班级/学期"],
+        ["RizhiCangku", "操作日志插入与按时间倒序查询", "insert、listAll", "operation_logs"],
     ], widths=[3.05, 4.8, 4.65, 2.15], font_size=8.5)
-    r.p("JdbcRows 工具类统一处理可为空的 BIGINT/INT、LocalDateTime 与 LocalDate 映射，并通过 GeneratedKeyHolder 返回新增记录的主键。与 ORM 相比，显式 SQL 让报告的持久层设计能够直接对应到表结构和约束；分页筛选在各 Repository 返回结果后由 Service 统一使用 PageResult.of 完成（当前数据规模较小，逻辑清晰且便于测试）。MySQL 版本脚本为纯 SQL，可在 mysql:8.4 容器中自动执行；H2 版本 data.sql 末尾追加 ALTER TABLE ... ALTER COLUMN id RESTART WITH 同步自增序列，保证测试过程中新增记录不会与种子主键冲突。")
+    r.p("ShujukuHang 工具类统一处理可为空的 BIGINT/INT、LocalDateTime 与 LocalDate 映射，并通过 GeneratedKeyHolder 返回新增记录的主键。与 ORM 相比，显式 SQL 让报告的持久层设计能够直接对应到表结构和约束；分页筛选在各 Repository 返回结果后由 Service 统一使用 FenyeJieguo.of 完成（当前数据规模较小，逻辑清晰且便于测试）。MySQL 版本脚本为纯 SQL，可在 mysql:8.4 容器中自动执行；H2 版本 data.sql 末尾追加 ALTER TABLE ... ALTER COLUMN id RESTART WITH 同步自增序列，保证测试过程中新增记录不会与种子主键冲突。")
 
     r.h2("3.3 数据库设计")
     r.h3("3.3.1 E-R图")
@@ -791,7 +791,7 @@ def write_design(r: ReportBuilder):
     r.p("索引方面，除主键与唯一约束自动创建的索引外，建表脚本显式创建了 idx_class_major、idx_student_class、idx_student_major、idx_tc_semester、idx_tc_teacher、idx_tc_class、idx_tc_course、idx_tc_status、idx_enrollment_student、idx_grade_student、idx_log_created 等索引，用于支撑“按学期/教师/班级/状态筛选教学班、按学生查成绩、按时间倒序查日志”等高频查询。所有 DDL 注释与检查约束均写入数据库/建表语句.sql，测试数据由脚本/生成测试数据.py 确定性生成。")
 
     r.h2("3.4 界面设计")
-    r.p("界面设计以清楚、简洁、便于日常使用为原则，采用常见的高校后台管理系统布局。主色为蓝色（#2F6FED）和深蓝（#24456E），页面背景为浅灰（#F4F6F9），内容使用白色卡片、表格和浅色边框；标题及正文统一使用微软雅黑，不使用大面积装饰性图形和英文标语。登录页左侧简要说明系统用途和四类角色，右侧为账号登录表单和演示账号入口；业务页使用深蓝色固定侧栏、白色顶栏和浅灰内容区。")
+    r.p("界面设计以清楚、简洁、便于日常使用为原则，采用常见的高校后台管理系统布局。强调色为橙色（#D46211），辅助中性色为深灰（#1F2937）、浅灰背景（#F4F6F9）和白色卡片，状态色仍保留绿色/蓝色/红色等语义区分；标题及正文统一使用微软雅黑。登录页左侧简要说明系统用途和四类角色，右侧顶部是一行“管理员、教务人员、授课教师、学生”四个身份切换标签，切换时自动填入对应演示账号；业务页使用深灰色固定侧栏、白色顶栏和浅灰内容区。")
     r.p("布局上采用“侧栏导航 + 顶栏 + 内容区”的桌面结构：侧栏按角色展示不同菜单，顶栏包含面包屑、日期、用户信息与修改密码/退出入口；内容区最大宽度 1500 像素，以统计卡片、数据表格、筛选条、图表和状态标签形成清晰的视觉层级。移动端（宽度 ≤900px）将侧栏收起为抽屉式导航，通过顶栏菜单按钮打开，带遮罩层和滚动锁定；宽度 ≤640px 时表单网格变为单列、弹窗宽度自适应、表格在卡片内部横向滚动。")
     r.p("交互设计遵循一致性和反馈及时原则：状态标签使用统一语义色（草稿-琥珀、待审核-蓝、已发布-绿）；删除、提交、审核、撤回等不可逆或高风险操作均需二次确认；表格加载使用骨架或加载遮罩，无数据时给出解释性空状态；接口错误以消息提示显示服务端业务原因；成绩录入页在输入时即时试算总评、绩点、等级，并在页面上显示“有未保存修改/已保存”状态和未录完人数；成绩单页面提供打印/保存 PDF 专用样式。登录页提供四类演示账号一键填充，降低演示和验收成本；关键页面截图将在第四章与附录3中展示。")
 
@@ -802,7 +802,7 @@ def write_implementation(r: ReportBuilder):
     r.p("本章从开发环境、公共基础设施、登录与权限、教学班排课、成绩录入审核、成绩单与分析、响应式前端等方面说明系统的具体实现，并插入实际运行截图进行佐证。所有截图均由本机运行的 Spring Boot 后端与 Vue 生产构建产物在 Microsoft Edge 中实际渲染后截取。")
 
     r.h2("4.1 开发环境配置")
-    r.p("后端源代码位于 后端/，采用标准 Maven 工程结构，入口类为 com.zhixing.grade.GradebookApplication。pom.xml 继承 spring-boot-starter-parent 4.2.1，声明 Java 21，并引入 spring-boot-starter-webmvc、spring-boot-starter-jdbc、spring-boot-starter-validation、h2、mysql-connector-j 与 spring-boot-starter-test 六个依赖。其中 Web Starter 使用 Spring Boot 4 的 webmvc 命名；测试 Starter 自带 JUnit Jupiter。")
+    r.p("后端源代码位于 后端/，采用标准 Maven 工程结构，入口类为 com.zhixing.chengji.ChengjiYingyong。pom.xml 继承 spring-boot-starter-parent 4.2.1，声明 Java 21，并引入 spring-boot-starter-webmvc、spring-boot-starter-jdbc、spring-boot-starter-validation、h2、mysql-connector-j 与 spring-boot-starter-test 六个依赖。其中 Web Starter 使用 Spring Boot 4 的 webmvc 命名；测试 Starter 自带 JUnit Jupiter。")
     r.p("默认配置 application.yml 使用 H2 内存数据库，并以 MODE=MySQL 兼容 MySQL 语法；Spring SQL Init 在每次启动时自动执行 db/schema.sql 与 db/data.sql，因此本地开发无需安装 MySQL 即可运行完整演示。application-mysql.yml 通过 SPRING_PROFILES_ACTIVE=mysql 激活，数据源 URL、用户名和密码均从环境变量 DB_URL、DB_USERNAME、DB_PASSWORD 读取。核心配置节选如下：")
     r.code("""
 spring:
@@ -825,24 +825,24 @@ app:
     r.p("种子数据由脚本/生成测试数据.py 确定性生成：先构造 4 个专业 × 3 个年级共 12 个行政班与 144 名学生，再构造 18 位教师、45 门课程、3 个学期和 112 个教学班，在满足教师/班级不冲突的约束下排课，最后按权重生成各分项成绩并写入成绩、选课和日志。脚本同时输出 MySQL 版本（数据库/建表语句.sql、测试数据.sql）和供 H2 使用的后端资源版本（schema.sql、data.sql），两种版本仅在 H2 序列同步语句上存在差异。")
 
     r.h2("4.2 后端公共基础设施")
-    r.p("**统一响应与异常处理。**所有 Controller 返回 ApiResponse<T>，静态工厂方法统一构造 success、message、data 与 timestamp。全局异常处理器 GlobalExceptionHandler 捕获 BizException（携带业务 HTTP 状态码与中文提示）、参数校验异常、消息不可读异常、数据库完整性异常与兜底异常，返回统一错误结构，不向前端暴露堆栈。参数校验失败时，从 FieldError 中收集可读信息并以分号拼接，例如“平时、期中、期末三项成绩权重之和必须为 100%”。")
-    r.p("**认证上下文与角色校验。**AuthInterceptor 在 preHandle 中解析 Bearer 令牌，验证签名与过期时间，查询用户并确认状态为 ACTIVE，再构造 AuthContext.LoginUser 放入 ThreadLocal；afterCompletion 中清理，避免线程复用导致身份泄漏。拦截器同时读取处理方法或控制器类上的 @RequireRole，若当前用户角色不在允许集合中则返回 403。AuthContext.LoginUser 同时记录用户编号、姓名、角色、学生/教师档案 ID 与来源 IP，供 Service 层做数据归属判断和审计日志使用。")
-    r.p("**事务与日志。**所有会修改多张表的 Service 方法使用 @Transactional，例如学生创建（插入学生、创建账号、生成当前学期选课与成绩）、教学班创建（插入教学班、批量生成选课与成绩）、成绩提交与审核。AuditService 对关键操作统一写入 operation_logs：来源 IP 从 X-Forwarded-For、X-Real-IP 或 remoteAddr 解析，登录时传入实际用户；详情字段在前端显示为中文业务描述，动作编码保留用于检索与统计。以下是 AuthInterceptor 与 ScoreCalculator 的关键代码节选：")
+    r.p("**统一响应与异常处理。**所有 Controller 返回 TongyiFanhui<T>，静态工厂方法统一构造 success、message、data 与 timestamp。全局异常处理器 QuanjuYichangChuli 捕获 YewuYichang（携带业务 HTTP 状态码与中文提示）、参数校验异常、消息不可读异常、数据库完整性异常与兜底异常，返回统一错误结构，不向前端暴露堆栈。参数校验失败时，从 FieldError 中收集可读信息并以分号拼接，例如“平时、期中、期末三项成绩权重之和必须为 100%”。")
+    r.p("**认证上下文与角色校验。**RenzhengLanjieqi 在 preHandle 中解析 Bearer 令牌，验证签名与过期时间，查询用户并确认状态为 ACTIVE，再构造 RenzhengShangxiawen.LoginUser 放入 ThreadLocal；afterCompletion 中清理，避免线程复用导致身份泄漏。拦截器同时读取处理方法或控制器类上的 @XuyaoJuese，若当前用户角色不在允许集合中则返回 403。RenzhengShangxiawen.LoginUser 同时记录用户编号、姓名、角色、学生/教师档案 ID 与来源 IP，供 Service 层做数据归属判断和审计日志使用。")
+    r.p("**事务与日志。**所有会修改多张表的 Service 方法使用 @Transactional，例如学生创建（插入学生、创建账号、生成当前学期选课与成绩）、教学班创建（插入教学班、批量生成选课与成绩）、成绩提交与审核。ShenjiFuwu 对关键操作统一写入 operation_logs：来源 IP 从 X-Forwarded-For、X-Real-IP 或 remoteAddr 解析，登录时传入实际用户；详情字段在前端显示为中文业务描述，动作编码保留用于检索与统计。以下是 RenzhengLanjieqi 与 ChengjiJisuanqi 的关键代码节选：")
     r.code("""
 long userId = tokenService.parseUserId(header.substring(7).trim());
 User user = userRepository.findById(userId)
-        .orElseThrow(() -> BizException.unauthorized("账号不存在，请重新登录"));
-if (!"ACTIVE".equals(user.status())) throw BizException.unauthorized("账号已停用，请联系管理员");
-AuthContext.set(new LoginUser(user.id(), user.username(), user.displayName(), user.role(),
+        .orElseThrow(() -> YewuYichang.unauthorized("账号不存在，请重新登录"));
+if (!"ACTIVE".equals(user.status())) throw YewuYichang.unauthorized("账号已停用，请联系管理员");
+RenzhengShangxiawen.set(new LoginUser(user.id(), user.username(), user.displayName(), user.role(),
         user.studentId(), user.teacherId(), clientIp(request)));
-RequireRole required = method.getMethodAnnotation(RequireRole.class);
-if (required == null) required = method.getBeanType().getAnnotation(RequireRole.class);
+XuyaoJuese required = method.getMethodAnnotation(XuyaoJuese.class);
+if (required == null) required = method.getBeanType().getAnnotation(XuyaoJuese.class);
 if (required != null && Arrays.stream(required.value()).noneMatch(loginUser::hasRole)) {
-    throw BizException.forbidden("当前账号无权执行该操作");
+    throw YewuYichang.forbidden("当前账号无权执行该操作");
 }
-// AfterCompletion: AuthContext.clear();
+// AfterCompletion: RenzhengShangxiawen.clear();
 
-// ScoreCalculator.calculate：统一计算口径
+// ChengjiJisuanqi.calculate：统一计算口径
 BigDecimal total = BigDecimal.ZERO;
 if (usualWeight > 0) total = total.add(usual.multiply(BigDecimal.valueOf(usualWeight)));
 if (midtermWeight > 0) total = total.add(midterm.multiply(BigDecimal.valueOf(midtermWeight)));
@@ -852,42 +852,42 @@ return forTotal(total.divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
 
     r.h2("4.3 主要功能模块实现")
     r.h3("4.3.1 用户登录与权限控制模块")
-    r.p("登录接口 AuthService.login 首先以不区分大小写的方式按用户名查找账号（用户名由 userRepository.findByUsername 使用 LOWER(username)=LOWER(?) 查询），确认账号为 ACTIVE 后，调用 PasswordService.matches 以 PBKDF2WithHmacSHA256 重算哈希并使用 MessageDigest.isEqual 做常量时间比较；验证通过后更新 last_login_at，记录 LOGIN 日志，再由 TokenService 签发令牌。令牌正文采用 URL 安全的 Base64 编码，不包含敏感信息；签名使用独立的 app.token-secret，默认有效期 8 小时。")
-    r.p("前端 Pinia 的 useAuthStore 保存 token 与 UserProfile 到 localStorage，登录页表单校验通过后调用登录接口并跳转 redirect 参数或工作台。路由守卫在非公开页面检查 token 与 profile，通过 /api/auth/me 补全档案、按 meta.roles 判断角色，未登录时跳转登录页并保留回跳地址。http.ts 在收到 401 时清理会话并跳转到登录页；权限不足返回 403 时仅显示错误提示，不泄露敏感信息。管理员工作台如图4-1所示，页面根据当前角色展示统计数据、待审核教学班、质量速览与最近动态。")
+    r.p("登录接口 RenzhengFuwu.login 首先以不区分大小写的方式按用户名查找账号（用户名由 userRepository.findByUsername 使用 LOWER(username)=LOWER(?) 查询），确认账号为 ACTIVE 后，调用 MimaFuwu.matches 以 PBKDF2WithHmacSHA256 重算哈希并使用 MessageDigest.isEqual 做常量时间比较；验证通过后更新 last_login_at，记录 LOGIN 日志，再由 LingpaiFuwu 签发令牌。令牌正文采用 URL 安全的 Base64 编码，不包含敏感信息；签名使用独立的 app.token-secret，默认有效期 8 小时。")
+    r.p("登录页顶部提供管理员、教务人员、授课教师、学生四个身份标签，切换时自动填入对应演示账号。前端 Pinia 的 useAuthStore 只把 token 与 UserProfile 保存在当前页面的 JavaScript 内存中（不在 localStorage 中持久化）；页面刷新或重新进入系统时会回到登录页，并通过 redirect 参数在重新登录后回到原页面。登录页表单校验通过后调用登录接口并跳转 redirect 参数或工作台。路由守卫在非公开页面检查 token 与 profile，通过 /api/auth/me 补全档案、按 meta.roles 判断角色，未登录时跳转登录页并保留回跳地址。http.ts 在收到 401 时清理会话并跳转到登录页；权限不足返回 403 时仅显示错误提示，不泄露敏感信息。管理员工作台如图4-1所示，页面根据当前角色展示统计数据、待审核教学班、质量速览与最近动态。")
     r.next_figure("管理员工作台", filename="02-管理员工作台.png", subdir="截图", width_cm=14.2)
-    r.p("账号安全还体现在：新建学生/教师时自动生成对应账号并初始化为 Student@123 / Teacher@123；管理员新增管理账号或重置密码时由 PasswordService.generateTemporaryPassword 生成 12 位包含大小写字母与数字的随机密码，仅在弹窗中展示一次且不写入日志；用户修改密码必须验证原密码、新密码不少于 8 位且同时包含字母与数字，并且不能与原密码相同。")
+    r.p("账号安全还体现在：新建学生/教师时自动生成对应账号并初始化为 Student@123 / Teacher@123；管理员新增管理账号或重置密码时由 MimaFuwu.generateTemporaryPassword 生成 12 位包含大小写字母与数字的随机密码，仅在弹窗中展示一次且不写入日志；用户修改密码必须验证原密码、新密码不少于 8 位且同时包含字母与数字，并且不能与原密码相同。")
 
     r.h3("4.3.2 教学班管理与排课冲突校验模块")
-    r.p("教学班管理页支持按学期、状态与关键字筛选，显示课程、行政班、授课教师、上课安排、录入进度与操作入口。管理员和教务可以新建教学班；只有 DRAFT 状态且未录入任何成绩的教学班才允许调整授课教师/容量/时间地点或删除。创建教学班时，TeachingService.create 依次完成：校验学期未结束、课程/教师/班级存在且启用；校验容量不小于该行政班在籍学生数；校验同一学期内的排课冲突；生成唯一编码（基础格式 TC-学期ID-课程ID-班级ID，冲突时追加序号）；插入教学班并为所有在籍学生生成 enrollments 与 grades 空记录。")
+    r.p("教学班管理页支持按学期、状态与关键字筛选，显示课程、行政班、授课教师、上课安排、录入进度与操作入口。管理员和教务可以新建教学班；只有 DRAFT 状态且未录入任何成绩的教学班才允许调整授课教师/容量/时间地点或删除。创建教学班时，JiaoxuebanFuwu.create 依次完成：校验学期未结束、课程/教师/班级存在且启用；校验容量不小于该行政班在籍学生数；校验同一学期内的排课冲突；生成唯一编码（基础格式 TC-学期ID-课程ID-班级ID，冲突时追加序号）；插入教学班并为所有在籍学生生成 enrollments 与 grades 空记录。")
     r.p("排课冲突校验同时比较三类资源：授课教师在同一时间是否有其他教学任务、行政班是否已有课程、教室是否已被占用。教学周“1-16周”“1-8周”等通过正则提取起止周并判断区间是否有交集，避免仅按固定周次简化处理而漏判。课程权重信息在新建弹窗内直接提示，帮助教务在排课时就能确认该课程的总评构成。教学班管理页面如图4-2所示。")
     r.next_figure("教学班管理页面", filename="03-教学班管理.png", subdir="截图", width_cm=14.2)
 
     r.h3("4.3.3 成绩录入、审核与发布模块")
     r.p("成绩录入页依据教学班当前状态和当前登录角色呈现不同操作。教师进入本人 DRAFT 教学班时，表格显示每名学生的平时、期中、期末输入框（权重为 0 的分项不显示）、实时试算的总评与等级以及备注输入框；页头显示成绩构成、进度条、已录入人数与未录完人数。每次输入使“有未保存修改”标记出现；点击“保存草稿”时，前端将全部行组装为 {gradeId, usualScore, midtermScore, finalScore, remark} 数组提交。")
-    r.p("后端 GradeService.saveDraft 首先验证当前用户角色为 TEACHER、教学班属于本人且状态为 DRAFT；随后将数据库中的成绩行按 ID 建立映射，拒绝重复或不属于本教学班的 gradeId；对分项进行 0–100 和两位小数规范化，权重为 0 的分项强制置空，再调用 ScoreCalculator.tryCalculate 计算结果。未录入完整的行允许保存，此时总评、绩点、等级置空；全部完整时写入计算结果。提交接口 submit 再次检查教学班至少有一名学生且所有学生的总评均非空，通过后将教学班状态改为 SUBMITTED，清空旧审核意见并记录提交时间。")
-    r.p("教务人员进入 SUBMITTED 教学班后，可查看同一张成绩明细表，并选择“审核通过并发布”或“退回修改”。审核通过调用 markPublished 写入 published_at；退回必须填写审核意见，状态恢复 DRAFT 且成绩保留；对已发布教学班可填写原因后撤回重审，系统将状态恢复 DRAFT 并暂停学生端展示。图4-3为教师端已录入一半成绩的草稿页面，图4-4为教务端审核待审核成绩的页面。")
+    r.p("后端 ChengjiFuwu.saveDraft 首先验证当前用户角色为 TEACHER、教学班属于本人且状态为 DRAFT；随后将数据库中的成绩行按 ID 建立映射，拒绝重复、不属于本教学班的 gradeId 或已经提交的学生成绩；对分项进行 0–100 和两位小数规范化，权重为 0 的分项强制置空，再调用 ChengjiJisuanqi.tryCalculate 计算结果。未录入完整的行允许保存，此时总评、绩点、等级置空；全部完整时写入计算结果。每位学生单独提交前会检查该生的全部计权分项是否完整（平时分、期中分（如设置）、期末分），完整后把该成绩行的 submitted_at 写入提交时间；已提交的学生在草稿阶段不能修改，其他学生仍可继续录入。教学班仍为 DRAFT，直到所有学生都完成提交后才自动变为 SUBMITTED。顶部的“提交已填完学生”按当前完整行批量提交，未完整的学生保持草稿。")
+    r.p("教务人员进入 SUBMITTED 教学班后，可查看同一张成绩明细表，并选择“审核通过并发布”或“退回修改”。审核通过调用 markPublished 写入 published_at；退回必须填写审核意见，状态恢复 DRAFT 并清空每个学生的 submitted_at，使所有成绩重新变为可编辑、未提交；对已发布教学班可填写原因后撤回重审，系统同样恢复 DRAFT、清空逐人提交标记并暂停学生端展示。图4-3为教师端已录入一半成绩的草稿页面，图4-4为教务端审核待审核成绩的页面。")
     r.next_figure("教师成绩录入页面（草稿·部分已录入）", filename="08-教师成绩录入.png", subdir="截图", width_cm=14.2)
     r.next_figure("教务审核成绩页面（待审核）", filename="11-教务审核成绩.png", subdir="截图", width_cm=14.2)
     r.p("从工程实现看，成绩模块的核心约束是“状态守卫 + 数据范围 + 权重计算 + 审计”四件事。例如 saveDraft 入口的代码节选如下：")
     r.code("""
 @Transactional
 public GradeSheetView saveDraft(long id, SaveGradesRequest request) {
-    AuthContext.LoginUser user = AuthContext.require();
-    if (!"TEACHER".equals(user.role())) throw BizException.forbidden("只有授课教师可以录入成绩");
+    RenzhengShangxiawen.LoginUser user = RenzhengShangxiawen.require();
+    if (!"TEACHER".equals(user.role())) throw YewuYichang.forbidden("只有授课教师可以录入成绩");
     TeachingClassView tc = teachingService.requireVisible(id); // 教师只能访问本人教学班
-    if (!"DRAFT".equals(tc.gradeStatus())) throw BizException.conflict("当前教学班不在草稿状态，不能修改成绩");
+    if (!"DRAFT".equals(tc.gradeStatus())) throw YewuYichang.conflict("当前教学班不在草稿状态，不能修改成绩");
     Map<Long, GradeRowView> rowMap = teachingRepository.listGradeRows(id).stream()
             .collect(Collectors.toMap(GradeRowView::id, Function.identity()));
-    // 校验重复/跨班 gradeId，规范化三个分项，调用 ScoreCalculator.tryCalculate，
+    // 校验重复/跨班 gradeId，规范化三个分项，调用 ChengjiJisuanqi.tryCalculate，
     // 使用 updateGrade 写回总评、绩点、等级、备注、更新人与时间；异常时事务整体回滚。
 }
 """)
 
     r.h3("4.3.4 学生成绩单与学业分析模块")
-    r.p("学生成绩单模块只从已发布（PUBLISHED）教学班的成绩中读取数据。GradeService.buildTranscript 按学期分组，使用学分加权公式计算学期与累计 GPA、加权平均分、已获学分并统计不及格门数；每个学期返回课程代码、名称、性质、学分、分项、总评、绩点、等级和任课教师。前端成绩单页面使用档案风格的版式，支持浏览器打印；打印样式通过 @media print 隐藏侧栏、顶栏和操作按钮，使输出适合另存为 PDF。图4-5与图4-6分别展示了成绩分析页面和学业成绩单页面。")
+    r.p("学生成绩单模块只从已发布（PUBLISHED）教学班的成绩中读取数据。ChengjiFuwu.buildTranscript 按学期分组，使用学分加权公式计算学期与累计 GPA、加权平均分、已获学分并统计不及格门数；每个学期返回课程代码、名称、性质、学分、分项、总评、绩点、等级和任课教师。前端成绩单页面使用档案风格的版式，支持浏览器打印；打印样式通过 @media print 隐藏侧栏、顶栏和操作按钮，使输出适合另存为 PDF。图4-5与图4-6分别展示了成绩分析页面和学业成绩单页面。")
     r.next_figure("成绩分析页面", filename="12-成绩分析.png", subdir="截图", width_cm=13.4)
     r.next_figure("学生学业成绩单页面", filename="15-学业成绩单.png", subdir="截图", width_cm=14.0)
-    r.p("AnalyticsService.overview 接收可选学期 ID，默认选择当前学期。其流程为：按角色确定数据范围（教师过滤 teacher_id 为本人编号的教学班，其他管理角色取全部）；读取已发布成绩事实表（teaching_classes.grade_status='PUBLISHED' 且 total_score 非空）；计算平均分、及格率、优秀率、五级分布；按教学班、行政班分组生成课程明细与班级排行；对所有学期生成趋势；按学生汇总不及格课程并给出预警名单与建议。返回结果通过类型化 record 序列化为 JSON，前端以自绘的横向分布条和 SVG 折线图展示，避免额外引入大型图表库。")
+    r.p("FenxiFuwu.overview 接收可选学期 ID，默认选择当前学期。其流程为：按角色确定数据范围（教师过滤 teacher_id 为本人编号的教学班，其他管理角色取全部）；读取已发布成绩事实表（teaching_classes.grade_status='PUBLISHED' 且 total_score 非空）；计算平均分、及格率、优秀率、五级分布；按教学班、行政班分组生成课程明细与班级排行；对所有学期生成趋势；按学生汇总不及格课程并给出预警名单与建议。返回结果通过类型化 record 序列化为 JSON，前端以自绘的横向分布条和 SVG 折线图展示，避免额外引入大型图表库。")
     r.p("对于未发布的课程，学生端接口 myGrades 与 transcript 都以状态过滤，因此无论前端如何请求都不会返回；对教师端，成绩分析同样只统计本人任教班级的已发布数据。图4-5中当前学期已发布教学班、成绩条数、平均分、及格率、分布与预警名单均来自种子数据的实时计算，页面同时展示多学期趋势折线，用于观察不同学期的平均分与及格率变化。")
 
     r.h2("4.4 响应式前端与交互实现")
@@ -909,7 +909,7 @@ def write_testing(r: ReportBuilder):
     r.p("自动化测试使用命令 mvn test（使用 JDK 21 与 Maven 3.9.16），共 13 个测试方法、0 失败、0 错误，耗时约 7.8 秒；浏览器验收使用 Playwright-core 驱动 Microsoft Edge 无头模式，桌面视口 1440×1000，移动视口 390×844。Compose 配置使用 Docker Compose v5.8.1 的 config --quiet 校验，无输出且退出码为 0。")
 
     r.h2("5.2 功能测试用例及结果")
-    r.p("后端自动化测试由 ScoreCalculatorTest（5 个纯单元测试）和 WorkflowIntegrationTest（8 个 Spring 上下文集成测试）组成，覆盖加权计算、缺项与零权重、等级边界、参数校验、种子数据规模、登录校验、完整成绩生命周期、跨教师访问拒绝、学生可见性、GPA 与成绩单、教务/教师分析范围等。主要用例如表5-1所示。")
+    r.p("后端自动化测试由 ChengjiJisuanqiCeshi（5 个纯单元测试）和 GongzuoliuJichengCeshi（8 个 Spring 上下文集成测试）组成，覆盖加权计算、缺项与零权重、等级边界、参数校验、种子数据规模、登录校验、完整成绩生命周期、跨教师访问拒绝、学生可见性、GPA 与成绩单、教务/教师分析范围等。主要用例如表5-1所示。")
     r.table("后端自动化测试用例及结果", ["编号", "测试内容", "输入/操作要点", "预期结果", "结果"], [
         ["T01", "加权总评与舍入", "权重30/20/50，分项85.5/78/91.25", "总评86.88（四舍五入），等级良好", "通过"],
         ["T02", "草稿缺项处理", "权重30/20/50，缺少期中", "tryCalculate返回null；calculate抛出业务异常", "通过"],
@@ -923,12 +923,12 @@ def write_testing(r: ReportBuilder):
         ["T10", "学生成绩与成绩单", "2025010101查询成绩单及成绩列表", "3个学期11门课程；仅已发布，待审核课程不出现", "通过"],
         ["T11", "教务与教师分析口径", "教务查询当前学期；教师查询T2005范围", "教务216条、均分79.20、及格率96.30%；教师仅12条", "通过"],
     ], widths=[1.2, 2.8, 4.2, 4.85, 1.1], font_size=8.8, center_cols={0, 4})
-    r.p("浏览器端到端验收进一步验证了界面层与后端接口的协作。验收脚本逐页访问管理员、教务、教师、学生的全部主要页面，收集 console.error 与 pageerror；在真实页面中完成下列操作：新建并删除一个测试专业；教师打开草稿教学班，补录 12 个为空的成绩输入框，确认未保存修改标记出现，保存草稿并提交审核；教务检索到刚提交的教学班，审核通过并发布；学生查看成绩和成绩单；移动端打开侧栏并进入成绩单。结果如表5-2所示。")
+    r.p("浏览器端到端验收进一步验证了界面层与后端接口的协作。验收脚本逐页访问管理员、教务、教师、学生的全部主要页面，收集 console.error 与 pageerror；在真实页面中完成下列操作：新建并删除一个测试专业；教师打开草稿教学班，先对已填写完整的学生逐人点“提交”，再补录其他学生并逐人提交，确认已提交学生不能修改、未录完学生提交按钮不可用；全部学生提交后教学班自动变为待审核，教务审核通过并发布；另外验证登录页四个身份标签切换、刷新后回到登录页并重新登录、390×844 移动端布局。结果如表5-2所示。")
     r.table("浏览器端到端验收结果", ["验收场景", "操作/页面", "结果"], [
         ["管理员页面巡检", "工作台、教学班、成绩分析、专业/班级/学生/教师/课程/学期管理、用户管理、操作日志共10条路由", "全部正常渲染，标题与列表数据正确，无控制台错误"],
         ["管理员真实 CRUD", "新建专业 TST/课程设计测试专业 → 列表出现 → 删除 → 列表消失", "成功，列表刷新与确认弹窗正常"],
-        ["教师草稿录入", "T2005登录 → 我的教学班 → 继续录入 → 草稿教学班#83（嵌入式系统设计实践，6/12人已录入）", "12行成绩表正常；补录后实时试算；保存成功；脏标记变为已保存"],
-        ["教师提交", "保存后点击提交审核 → 确认提交", "状态由草稿变为待审核，操作按钮切换为只读，成功提示正确"],
+        ["教师草稿录入", "T2005登录 → 我的教学班 → 继续录入 → 草稿教学班#83（嵌入式系统设计实践，6/12人已录入）", "12行成绩表正常；未完整行的“提交”按钮不可用；补录后实时试算并保存"],
+        ["教师逐人提交", "先提交已完整的学生，再补录其他学生后逐人提交；也可点“提交已填完学生”批量提交完整行", "单个学生提交后教学班仍为草稿，已提交行锁定；全部学生提交后自动变为待审核"],
         ["教务审核发布", "jwc登录 → 成绩审核 → 搜索并打开上述教学班 → 审核通过并发布", "状态变为已发布，页面出现发布时间与已发布提示"],
         ["教务成绩分析", "打开成绩分析，等待趋势图渲染", "分布条、SVG趋势图、课程明细表与学业预警均正常"],
         ["学生页面巡检", "工作台、我的成绩、成绩单、我的课表；成绩单学期/课程块完整", "页面正常；仅展示已发布3门当前学期成绩；成绩单包含3个学期"],
@@ -993,7 +993,7 @@ docker compose up -d --build
     r.table("演示账号与访问入口", ["角色", "账号 / 密码", "可体验的主要入口"], [
         ["系统管理员", "admin / Admin@123", "工作台、教学班管理、成绩分析、专业/班级/学生/教师/课程/学期管理、用户管理、操作日志"],
         ["教务人员", "jwc / Jwc@123", "工作台、教学班管理、成绩审核（通过/退回/撤回重审）、成绩分析"],
-        ["授课教师", "T2005 / Teacher@123", "工作台、我的教学班、成绩录入（草稿 6/12 人：嵌入式系统设计实践）、提交审核、本人成绩分析"],
+        ["授课教师", "T2005 / Teacher@123", "工作台、我的教学班、成绩录入（草稿 6/12 人：嵌入式系统设计实践）、逐人提交、本人成绩分析"],
         ["学生", "2025010101 / Student@123", "工作台、我的成绩、学业成绩单（可打印/保存 PDF）、我的课表"],
         ["健康检查", "GET /api/health（无需登录）", "返回 status、service、time、javaVersion 等运行状态信息"],
     ], widths=[2.2, 4.2, 8.25], font_size=9.2)
@@ -1004,8 +1004,8 @@ def write_conclusion(r: ReportBuilder):
     r.start_chapter(7)
     r.h1("七 总结与展望")
     r.h2("7.1 项目总结")
-    r.p("本项目完成了大学成绩管理系统的需求分析、系统设计、编码实现、测试验证与部署配置。系统使用 Spring Boot 4.2.1 + Vue 3.5 + H2/MySQL 8.4，实现四类角色、十一个业务实体、完整成绩流转闭环和 48 个 REST 接口；数据层构建了 4 个专业、12 个班级、144 名学生、18 名教师、45 门课程、112 个教学班、1344 条选课及成绩记录的全量测试数据，覆盖多专业、多班级、多课程、多状态的教学场景。")
-    r.p("在功能上，系统不仅实现了基础的录入与查询，还把“谁在什么状态下可以改什么”落实到服务端：教师只能在 DRAFT 状态修改本人教学班成绩，提交后锁定；教务审核通过后才面向学生发布，退回与撤回必须填写原因并全程留痕；学生成绩单按学分加权计算 GPA、平均分与已获学分；成绩分析提供五级分布、多学期趋势、课程/班级排行和学业预警。在工程上，项目形成了统一响应与异常处理、认证拦截、数据域校验、审计日志、显式 SQL Repository、JWT 式自签令牌、PBKDF2 密码哈希、种子数据生成脚本、自动化测试与浏览器验收脚本等可复用实践。")
+    r.p("本项目完成了大学成绩管理系统的需求分析、系统设计、编码实现、测试验证与部署配置。系统使用 Spring Boot 4.2.1 + Vue 3.5 + H2/MySQL 8.4，实现四类角色、十一个业务实体、完整成绩流转闭环和 49 个 REST 接口；数据层构建了 4 个专业、12 个班级、144 名学生、18 名教师、45 门课程、112 个教学班、1344 条选课及成绩记录的全量测试数据，覆盖多专业、多班级、多课程、多状态的教学场景。")
+    r.p("在功能上，系统不仅实现了基础的录入与查询，还把“谁在什么状态下可以改什么”落实到服务端：教师只能在 DRAFT 状态修改本人教学班中尚未提交的学生成绩，学生填写完整后可逐人提交并锁定该生；全部学生提交后教学班进入待审核，教务审核通过后才面向学生发布，退回与撤回必须填写原因并全程留痕；学生成绩单按学分加权计算 GPA、平均分与已获学分；成绩分析提供五级分布、多学期趋势、课程/班级排行和学业预警。在工程上，项目形成了统一响应与异常处理、认证拦截、数据域校验、审计日志、显式 SQL Repository、JWT 式自签令牌、PBKDF2 密码哈希、种子数据生成脚本、自动化测试与浏览器验收脚本等可复用实践。")
     r.p("通过本次课程设计，我进一步理解了“需求—设计—实现—测试—部署”之间的内在联系：一个看似简单的成绩页面背后，需要由状态机、事务、权限、数据完整性与交互反馈共同支撑；同时，AI 编码助手可以显著加快代码编写、测试脚本与文档整理的速度，但最终的判断、核验与表达必须由开发者自己完成。本项目中使用 AI 的情况及开发过程记录完整附于附录4。")
     r.h2("7.2 遇到的问题及解决方法")
     r.bullets([
@@ -1059,17 +1059,17 @@ def write_appendices(r: ReportBuilder):
 ├─ 后端/
 │  ├─ pom.xml、Dockerfile、.dockerignore
 │  └─ src/main/java/com/zhixing/grade/
-│     ├─ common/       ApiResponse、PageResult、BizException、GlobalExceptionHandler、
-│     │                AuthContext、RequireRole、ScoreCalculator
-│     ├─ config/       AuthInterceptor、WebConfig
+│     ├─ common/       TongyiFanhui、FenyeJieguo、YewuYichang、QuanjuYichangChuli、
+│     │                RenzhengShangxiawen、XuyaoJuese、ChengjiJisuanqi
+│     ├─ config/       RenzhengLanjieqi、WangyePeizhi
 │     ├─ controller/   Auth、Dashboard、BaseData、TeachingClass、StudentGrade、
 │     │                Analytics、User、Log、Health
-│     ├─ model/        Models.java（领域行 record、请求 DTO、视图 DTO）
-│     ├─ repo/         JdbcRows、UserRepository、AcademicRepository、
-│     │                TeachingRepository、LogRepository
-│     └─ service/      AuthService、PasswordService、TokenService、UserService、
-│                      BaseDataService、TeachingService、GradeService、
-│                      AnalyticsService、DashboardService、AuditService
+│     ├─ model/        ShujuMoxing.java（领域行 record、请求 DTO、视图 DTO）
+│     ├─ repo/         ShujukuHang、YonghuCangku、JiaowuCangku、
+│     │                JiaoxueCangku、RizhiCangku
+│     └─ service/      RenzhengFuwu、MimaFuwu、LingpaiFuwu、YonghuFuwu、
+│                      JichuShujuFuwu、JiaoxuebanFuwu、ChengjiFuwu、
+│                      FenxiFuwu、GongzuotaiFuwu、ShenjiFuwu
 │  └─ src/main/resources/  application.yml、application-mysql.yml、application-test.yml、
 │                          db/schema.sql、db/data.sql
 ├─ 前端/
@@ -1116,17 +1116,18 @@ def write_appendices(r: ReportBuilder):
         r.image(filename, caption, width_cm=width, subdir="截图")
 
     r.h2("附录4：AI 使用说明与开发过程记录")
-    r.p("**一、AI 使用说明。**本项目在开发与文档整理过程中使用了 DeepSeek 公司提供的 deepseek-flash 模型，通过 DeepSeek Harness 桌面端编码代理进行开发辅助，使用时间为 2026 年 12 月 21 日至 12 月 23 日。AI 未接入系统运行时，也不是系统功能的一部分；它只作为开发辅助工具。没有使用 AI 图像生成服务，系统中的截图均来自真实运行页面；总体架构图、成绩流转状态图和 E-R 图由程序按项目设计绘制。本附录只记录 AI 的开发工作过程，不整理问答对话。")
+    r.p("**一、AI 使用说明。**本项目在开发与文档整理过程中使用了 DeepSeek 公司提供的 deepseek-flash 模型，通过 DeepSeek Harness 桌面端编码代理进行开发辅助，使用时间为 2026 年 12 月 21 日至 12 月 30 日。AI 未接入系统运行时，也不是系统功能的一部分；它只作为开发辅助工具。没有使用 AI 图像生成服务，系统中的截图均来自真实运行页面；总体架构图、成绩流转状态图和 E-R 图由程序按项目设计绘制。本附录只记录 AI 的开发工作过程，不整理问答对话。")
     r.p("**二、AI 参与的工作。**AI 参与了需求与数据模型梳理、Spring Boot 后端和 Vue 3 前端编码、SQL 与测试数据生成、JUnit 测试与 Playwright 浏览器验收脚本、Docker 与 GitHub Actions 配置、README、设计报告、答辩 PPT 和讲稿的初稿编写。AI 生成的代码、数据和文档均在本地经过编译、测试、数据库导入、浏览器运行或页面渲染检查后才进入最终成果。")
 
     r.p("**三、开发过程记录。**")
     r.p("（1）读题与环境准备。AI 读取《Java Web课程设计报告模板》，结合题目要求选择“大学成绩管理系统”。检查本机环境后安装并使用 JDK 21、Maven 3.9 与 Node.js 运行/构建环境；项目最终统一整理到中文目录“大学成绩管理系统”中。")
-    r.p("（2）需求与数据设计。确定管理员、教务人员、授课教师、学生四类角色：管理员负责基础数据、账号与日志，教务负责教学班、排课与成绩审核，教师负责本人教学班成绩录入与提交，学生查看本人已发布成绩与课表。设计 11 张业务表和 48 个接口，确定教学班成绩状态为 DRAFT、SUBMITTED、PUBLISHED，并准备覆盖多专业、多班级、多课程、多状态的测试数据。")
+    r.p("（2）需求与数据设计。确定管理员、教务人员、授课教师、学生四类角色：管理员负责基础数据、账号与日志，教务负责教学班、排课与成绩审核，教师负责本人教学班成绩录入与提交，学生查看本人已发布成绩与课表。设计 11 张业务表和 49 个接口，确定教学班成绩状态为 DRAFT、SUBMITTED、PUBLISHED，并准备覆盖多专业、多班级、多课程、多状态的测试数据。")
     r.p("（3）后端实现与修正。使用 Spring Boot 4.2.1、Java 21 和 Spring JDBC JdbcClient 实现认证、角色拦截、数据范围校验、教学班排课冲突检查、成绩计算、成绩流转、成绩单、GPA、成绩分析与操作日志。实现后运行 13 个 JUnit 测试；第一次测试发现历史学期教学班被误生成为草稿，导致学生成绩单只显示当前学期，AI 修改种子生成脚本并重新生成后，112 个教学班状态变为已发布 82 个、待审核 12 个、草稿 18 个，13 个测试全部通过。")
     r.p("（4）前端实现与验收问题。使用 Vue 3、TypeScript、Pinia、Vue Router、Element Plus 实现四角色页面并做浏览器验收。第一次用本地预览代理登录时，代理转发了浏览器 Origin，后端返回 CORS 403；AI 修改代理清除 Origin、保留 Host，并将 4173 加入本地开发允许来源，登录恢复正常。随后用 Playwright-core + Microsoft Edge 完成四类角色和移动端验收。")
     r.p("（5）界面风格调整。2026-12-23 将前端由墨绿、赭金、衬线标题和大幅装饰的样式改为更常见的蓝白后台管理界面：深蓝侧栏、蓝色主按钮、浅灰背景、白色卡片与表格，统一使用微软雅黑。登录页、四类工作台重新排版，并同步调整状态标签、图表颜色、成绩单和成绩录入页。随后重新生成 20 张真实运行截图，重新执行类型检查、生产构建与四角色浏览器验收，控制台错误为 0。")
     r.p("（6）数据库与部署验证。MySQL 8.0.46 临时实例实际导入建表语句和测试数据成功，并核对表数量和成绩统计；H2 在开发/测试时自动执行同结构 SQL。编写多阶段 Dockerfile、Nginx 配置、docker-compose.yml、.env.example 与 GitHub Actions 工作流。当前 Windows 环境没有 Docker 引擎且不能启用 WSL2/Hyper-V，故 AI 只完成 Compose v5.8.1 的 config --quiet 解析、MySQL 脚本实际导入、等效 H2 环境验收和 CI 配置，没有把未实际执行的容器运行写成通过，报告中均如实说明。")
-    r.p("（7）文档与交付。AI 使用 python-docx 生成 52 页设计报告并回填目录页码，使用 python-pptx 重新生成 15 页答辩 PPT（含每页演讲者备注）；渲染检查 Word/PDF 和 PPT 的图片、表格与文字是否被裁切或溢出。同步更新 README、测试记录、答辩讲稿和源代码 SQL 压缩包，并在本地 Git 仓库提交。")
+    r.p("（7）文档与交付。AI 使用 python-docx 生成设计报告并回填目录页码，使用 python-pptx 重新生成答辩 PPT（含每页演讲者备注）；渲染检查 Word/PDF 和 PPT 的图片、表格与文字是否被裁切或溢出。同步更新 README、测试记录、答辩讲稿和源代码 SQL 压缩包，并在本地 Git 仓库提交。")
+    r.p("（8）后续功能调整（2026-12-29 至 12-30）。按反馈把前端主色由蓝色调整为橙色强调色；教师成绩录入改成逐人提交：平时分、考试分等全部计权分项完整即可提交，不必等所有学生，后端在 grades 表增加 submitted_at 字段，提交后只锁定该生，其他学生仍可编辑，全部学生提交后教学班才进入待审核，退回或撤回时清空逐人提交标记；登录页顶部增加管理员、教务人员、授课教师、学生四个身份标签，切换时自动填入账号，登录状态改为只保存在页面内存中，刷新或重新进入都要重新登录。随后把 Java 类名、包目录和前端源码文件名改为拼音，并重新执行后端 13 个测试、前端类型检查与构建、浏览器验收。")
 
     r.p("**四、开发中遇到的问题与处理。**")
     r.bullets([
