@@ -99,7 +99,7 @@ docker compose down -v               # 停止并删除数据库卷（重置演�
 | `backend` | `./后端` 构建 | 仅内部 8080 | `SPRING_PROFILES_ACTIVE=mysql`，连接 mysql 服务 |
 | `mysql` | `mysql:8.4` | 仅内部 3306 | 数据卷 `zhixing-mysql-data`，首次初始化 SQL |
 
-> **关于 Docker 验证的说明（如实标注）**：编写本项目的 Windows 环境没有可用的 Docker 引擎，且当前账户无管理员权限安装/启用 Docker Desktop 所需组件，因此本次无法在本机实际执行 `docker compose up`。已经完成：Docker CLI 29.10.2 / Docker Compose v5.8.1 的 `docker compose config --quiet` 校验（退出码 0，解析出 mysql/backend/frontend）、相同 MySQL 脚本在 MySQL 8.0.46 实例的导入验证、以及等效 H2 运行环境下的全部浏览器验收。项目附带 `.github/workflows/ci.yml`，推送到 GitHub 后会在 Ubuntu 运行器上实际构建镜像并启动 Compose 做健康检查与 HTTP 冒烟，可作为容器部署的进一步验证。请在答辩演示前于有 Docker 的机器上执行上述命令。
+> **关于 Docker 验证的说明（如实标注）**：**GitHub Actions 的 Docker Compose 构建与冒烟已在 2026-12-30 实际运行成功**：工作流在 Ubuntu 运行器上构建并启动 MySQL 8.4、后端、前端三个容器，等待服务健康并验证关键 HTTP 接口，全部通过；运行链接见下方“GitHub 与提交材料”。本机 Windows 上已安装 Docker Desktop 4.103.0，但系统缺少 WSL2，因此本机 Docker 引擎尚不能启动；这属于演示环境差异，不影响上述真实 Docker 验证结果。
 
 ### 方式 B：本地开发（默认 H2，零数据库配置）
 
@@ -179,7 +179,7 @@ mvn spring-boot:run
 - 数据库：`数据库/建表语句.sql`、`数据库/测试数据.sql` 在隔离 MySQL 8.0.46 实例实际导入成功；H2 测试/开发环境每次启动自动完成建表与种子载入。
 - 前端：`vue-tsc --noEmit` 0 错误；`vite build` 成功（1698 个模块，主 JS gzip 约 353KB）。
 - 浏览器端到端：Playwright-core + Edge 完成四角色主要页面巡检、管理员新建/删除专业、教师补录 12 个空成绩→保存→提交、教务审核通过发布、学生成绩单、移动端 390×844 抽屉导航与横向溢出检查；无 console/page error。
-- Compose：Docker Compose v5.8.1 `config --quiet` 退出码 0；本机无 Docker 引擎，未实际运行容器（详见上方“关于 Docker 验证的说明”）。
+- Compose：GitHub Actions 的“Docker Compose 构建与冒烟”已实际构建并启动 MySQL / 后端 / 前端容器，服务健康检查与关键 HTTP 接口验证成功（详见“GitHub 与提交材料”）；本机 Windows 暂无 WSL2，尚未在本机启动 Docker 引擎。
 
 详细数据、用例与性能记录见 [测试与验收记录](文档/测试与验收记录.md)。2026-12-23 已将界面和答辩 PPT 统一调整为简洁风格，并重新生成报告、截图与验收记录。2026-12-29 又将前端强调色改为橙色；报告与 PPT 中的界面图仍是 12-23 的蓝色版本。
 
@@ -198,7 +198,11 @@ mvn spring-boot:run
 
 ## 八、GitHub 与提交材料
 
-项目已准备好 `.gitignore`、README、Docker 与 CI 工作流，可在 GitHub 新建仓库后执行：
+项目已上传到 GitHub：[leiwk/zhixing-gradebook](https://github.com/leiwk/zhixing-gradebook)
+
+GitHub Actions 运行记录：[大学成绩管理系统 CI #52657079276](https://github.com/leiwk/zhixing-gradebook/actions/runs/52657079276)（2026-12-30）。后端测试、前端类型检查与构建、Docker Compose 构建与冒烟三个 job 全部成功，其中 Docker job 实际执行了 `docker compose up -d --build`、等待三个服务健康并验证关键 HTTP 接口。
+
+本地仓库已关联该远程仓库，后续修改可直接：
 
 ```powershell
 git init
@@ -209,7 +213,7 @@ git remote add origin <你的 GitHub 仓库地址>
 git push -u origin main
 ```
 
-推送到 GitHub 后，Actions 会运行 `.github/workflows/ci.yml`（后端 13 项测试、前端类型检查与构建、Docker Compose 构建与 HTTP 冒烟）。如本机无法认证 GitHub 或未填写仓库地址，源代码仍完整保存在本地项目中，不影响运行与提交。
+每次推送到 `main` 分支后，Actions 会运行 `.github/workflows/ci.yml`（后端 13 项测试、前端类型检查与构建、Docker Compose 构建与 HTTP 冒烟）。本机 Docker Desktop 已安装；如果要在本机演示容器，先以管理员身份执行 `wsl --install` 并按提示重启，再启动 Docker Desktop 后执行 `docker compose up -d --build`。
 
 最终提交材料位于 `提交材料/`：
 

@@ -96,6 +96,12 @@ AI 编写 README、测试与验收记录，使用 python-docx 生成 54 页设�
 - 将 Java 包目录、类名、测试类名，以及前端页面、组件、路由、工具、样式文件名改为拼音；同步修改所有引用；增加 Maven Surefire 的拼音测试类包含规则，让 `*Ceshi.java` 正常执行。随后重新运行后端 13 个测试、前端 type-check 和 build，并用 Edge 验证登录、身份切换、刷新回登录页、移动端宽度正常。
 - 重新生成 20 张运行截图并更新 Word 设计报告（含界面颜色、登录页、逐人提交流程、文件名和 AI 记录），目录页码重新回填。
 
+### 9. GitHub 上传与 Docker 验证（2026-12-30）
+
+- 通过 GitHub 设备授权，将项目推送到公开仓库 https://github.com/leiwk/zhixing-gradebook ，主分支为 `main`，提交为 `fc41937`。
+- 推送后 GitHub Actions 自动运行“大学成绩管理系统 CI”（运行编号 52657079276）：后端 13 个测试与 JAR 打包、前端类型检查与生产构建、Docker Compose 构建与冒烟三个 job 全部成功。Docker job 在 Ubuntu 运行器上实际构建并启动 MySQL、后端、前端，等待服务健康并验证关键 HTTP 接口。
+- 本机通过 winget 安装了 Docker Desktop 4.103.0 和 Docker CLI 29.10.2；启动时提示 WSL 未安装（WSL not installed），本机 Docker 引擎尚不能启动。本机限制如实保留，Docker 部署演示以 GitHub Actions 的真实运行结果为准。
+
 ## 三、过程记录：遇到的问题、处理与结果
 
 | 问题或检查项 | 现象或原因 | 处理 | 结果 |

@@ -1,0 +1,15 @@
+日期：2026-12-30
+GitHub 仓库：https://github.com/leiwk/zhixing-gradebook
+推送提交：fc41937
+CI 运行：大学成绩管理系统 CI #52657079276
+运行链接：https://github.com/leiwk/zhixing-gradebook/actions/runs/52657079276
+
+结果：success
+1. 前端类型检查与构建（Vue 3 / Node 22）：success
+2. 后端测试（Spring Boot 4 / JDK 21）：success
+3. Docker Compose 构建与冒烟：success
+   - 校验 Compose 配置：成功
+   - 构建并启动 MySQL / 后端 / 前端：成功
+   - 等待服务健康并验证关键 HTTP 接口：成功
+
+本机情况：已安装 Docker Desktop 4.103.0 与 Docker CLI 29.10.2；WSL2 未安装，Docker 引擎尚无法在本机启动。

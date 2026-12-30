@@ -979,7 +979,7 @@ docker compose up -d --build
     r.p("Compose 中 mysql 服务使用 mysql:8.4 镜像，挂载 mysql_data 命名卷与数据库/建表语句.sql、数据库/测试数据.sql 到 /docker-entrypoint-initdb.d/；MySQL 官方入口脚本只在数据卷首次创建时执行初始化 SQL，因此重复 up 不会重复导入或覆盖已有数据。mysql 健康检查使用 mysqladmin ping，backend 通过 depends_on 的 service_healthy 条件等待 MySQL 就绪；backend 使用 SPRING_PROFILES_ACTIVE=mysql 与 DB_URL/DB_USERNAME/DB_PASSWORD 环境变量连接数据库；frontend 在 backend 健康后启动，并把 /api 请求代理给后端。三个容器均设置了 restart: unless-stopped 与健康检查，数据卷名为 zhixing-mysql-data。")
     r.p("后端 Dockerfile 采用多阶段构建：第一阶段基于 maven:3.9-eclipse-temurin-21，复制 pom.xml 与 src 后执行 mvn -B -q -DskipTests package；第二阶段基于 eclipse-temurin:21-jre-alpine，创建非 root 用户 spring，仅复制可执行 JAR，并以 sh -c exec java 方式启动。前端 Dockerfile 同样采用两阶段：node:22-alpine 中执行 npm ci 与 npm run build，运行阶段使用 nginx:1.27-alpine，复制 nginx.conf 与 dist 产物。Nginx 配置对 /api/ 设置反向代理，对 /assets/ 使用长缓存，对 SPA 路由使用 try_files $uri $uri/ /index.html 回退，并开启 gzip 与 /healthz 健康端点。")
     r.p("**方式二：本地开发。**后端默认使用 H2，无需安装 MySQL：在 后端/ 目录执行 mvn spring-boot:run（要求 JDK 21、Maven 3.9+），启动于 8080；在 前端/ 目录执行 npm install 与 npm run dev，浏览器访问 http://localhost:5173。也可以先在 前端/ 中执行 npm run build，再执行 npm run preview，在 http://localhost:4173 预览生产构建（Vite 的 /api 代理指向 VITE_API_TARGET，默认 http://127.0.0.1:8080）。如需本地使用 MySQL，可先创建数据库 zhixing_grade，依次执行数据库/建表语句.sql 与 测试数据.sql，再设置 SPRING_PROFILES_ACTIVE=mysql、DB_URL、DB_USERNAME、DB_PASSWORD 启动后端。")
-    r.p("**验证边界与 CI 说明。**当前编写环境为非管理员 Windows 会话，没有可用的 Docker 引擎，也无法启用 WSL2/Hyper-V，因此本报告不声称在本机实际启动过 Compose 容器；已完成的验证包括：Docker Compose v5.8.1 对 docker-compose.yml 执行 config --quiet 通过、解析出 mysql/backend/frontend 三个服务与对应镜像；后端在等效 H2 配置下通过 13 个测试与真实浏览器验收；MySQL 8.0.46 实例成功导入同版本 SQL。项目附带的 GitHub Actions 工作流会在 GitHub 托管的 Ubuntu 运行器上使用真实 Docker 构建并启动 Compose 执行健康检查与 HTTP 冒烟，作为容器部署的进一步验证途径。")
+    r.p("**验证边界与 CI 说明。**当前编写环境为非管理员 Windows 会话，没有可用的 Docker 引擎，也无法启用 WSL2/Hyper-V，因此本报告不声称在本机实际启动过 Compose 容器；已完成的验证包括：Docker Compose v5.8.1 对 docker-compose.yml 执行 config --quiet 通过、解析出 mysql/backend/frontend 三个服务与对应镜像；后端在等效 H2 配置下通过 13 个测试与真实浏览器验收；MySQL 8.0.46 实例成功导入同版本 SQL。该 GitHub Actions 工作流已于 2026-12-30 实际运行成功（运行编号 52657079276）：在 GitHub 托管的 Ubuntu 运行器上使用真实 Docker 构建并启动 MySQL 8.4、后端、前端三个服务，等待服务健康并验证关键 HTTP 接口，全部通过。本机 Windows 上 Docker Desktop 4.103.0 已安装，但缺少 WSL2，尚未在本机启动 Docker 引擎；容器部署验证以 GitHub Actions 的真实 Docker 运行结果为准。")
 
     r.h2("6.2 系统运行环境要求与访问方式")
     r.p("系统运行环境要求如表6-1所示。生产部署建议服务器至少 2 核 CPU、4GB 内存、10GB 可用磁盘，并为 MySQL 数据卷预留持久存储。")
@@ -1014,7 +1014,7 @@ def write_conclusion(r: ReportBuilder):
         "**H2 自增序列与显式主键冲突。**种子数据插入显式主键后，H2 的 AUTO_INCREMENT 序列不会自动推进到最大主键之后，新增专业/教学班可能主键冲突。生成脚本对 H2 资源版本在末尾追加 ALTER TABLE ... ALTER COLUMN id RESTART WITH max+1，MySQL 版本保持原生自增；同时将演示数据数更新到最大 ID 之后，使集成测试中插入与回滚稳定。",
         "**本地预览代理的同源 CORS 误判。**通过本地静态代理访问后端时，登录 POST 返回 403。排查发现代理改写 Host 后浏览器仍发送 Origin，Spring 将同源请求误判为跨域。修复代理移除 Origin 头，并在 Nginx 配置中保留 Host、清除 Origin；将 4173 加入本地 CORS 白名单后，浏览器登录与全部 E2E 流程恢复正常。",
         "**界面与 PPT 风格调整。**初版界面使用墨绿、暖纸白、赭金和衬线大标题，装饰性较强。2026-12-23 将界面整体改为蓝白后台管理风格，去掉英文小标题、宣传语和大幅装饰，重做架构图、状态图、E-R 图、20 张截图以及 15 页答辩 PPT；随后重新执行类型检查、生产构建和浏览器验收，控制台错误为 0。",
-        "**容器验证条件限制。**开发环境没有 Docker 引擎且当前账户无管理员权限启用 WSL2/Hyper-V，因此无法在本机实际执行 docker compose up。对此采取的措施是使用官方 Docker CLI 29.10.2 与 Compose v5.8.1 执行配置解析校验，验证 MySQL 脚本在同版本 MySQL 8.0 实例可导入，并在项目中提供 GitHub Actions 的 Docker 冒烟工作流，供具备 Docker 的环境复核；报告如实标注验证边界，不虚构容器运行结果。",
+        "**容器部署验证。**本机 Windows 缺少 WSL2，Docker Desktop 4.103.0 虽已安装但引擎无法启动，因此本机未实际运行容器。项目推送到 GitHub 后，GitHub Actions 在 Ubuntu 运行器上用真实 Docker 执行 Compose 构建与冒烟：MySQL、后端、前端三个服务全部启动，服务健康检查和关键 HTTP 接口验证均成功（运行编号 52657079276）。报告区分本机限制与 CI 实际结果，不虚构本机操作。",
     ])
     r.h2("7.3 系统不足与改进方向")
     r.p("受课程设计周期与运行环境限制，系统仍有以下不足与可改进方向：")
@@ -1022,7 +1022,7 @@ def write_conclusion(r: ReportBuilder):
         "**统一身份认证与细粒度权限。**当前使用自建账号密码与 HMAC 令牌，尚未接入学校统一身份认证（CAS/OAuth2/LDAP）；后续可接入 SSO，并增加按学院/专业的数据范围授权、令牌黑名单与刷新机制。",
         "**成绩业务功能扩展。**尚未实现成绩录入 Excel 导入导出、批量打印、缓考/缺考标记、重修替换、成绩复核申请与教师申诉答复等高级教务场景；后续可在现有状态机上扩展“复核中”状态与消息通知。",
         "**并发与性能。**目前状态校验依赖事务内读取后再更新，未使用乐观锁版本号；在高并发修改同一教学班时存在竞态窗口。数据量增大后，列表筛选与统计应由内存过滤迁移到 SQL 聚合/分页，并增加 Redis 缓存与异步导出。",
-        "**实际容器运行验证。**由于本机环境缺少 Docker 引擎，Compose 容器只经过配置校验与等效本地运行验证，尚未在本机完成真实镜像构建与健康检查；交付后可在有 Docker 的电脑或 GitHub Actions 上运行 docker compose up -d --build 完成最终验证。",
+        "**实际容器运行验证。**GitHub Actions 的 Docker Compose 构建与冒烟已真实通过，完成了镜像构建、三个服务启动、健康等待和关键 HTTP 接口验证。本机 Windows 因未启用 WSL2，Docker Desktop 引擎尚未启动，后续在本机安装 WSL2 并重启后可执行 docker compose up -d --build 进行现场演示。",
         "**可访问性与国际化。**当前视觉对比较为克制，但尚未系统进行 WCAG 无障碍审核、键盘焦点顺序测试与 ARIA 标签补全；后续可增强读屏支持、明暗主题与多语言界面。",
         "**测试覆盖深度。**现有测试侧重服务层与关键页面主流程，尚未覆盖所有基础数据校验分支、并发边界、浏览器兼容矩阵和异常网络恢复；可继续补充测试用例与自动化回归流水线。",
     ])
@@ -1134,7 +1134,7 @@ def write_appendices(r: ReportBuilder):
         "**历史学期成绩被误标为草稿。**测试学生成绩单时发现历史学期只能显示部分课程；定位为种子脚本的状态设置错误，修改为已发布后重新生成数据并做回归验证。",
         "**预览代理 CORS 403。**本地代理转发 Origin 导致登录请求被拒绝；改为移除 Origin、保留 Host，并调整本地开发允许来源后恢复正常。",
         "**页面与报告细节。**管理员工作台学期编号换行，调整宽度、字号和 nowrap；报告复核时发现 teacher_id 被误写为 teaching_id 并改正；统一了前端的英文说明、中文标题和新的蓝色样式。",
-        "**Docker 验证边界。**本机没有 Docker 引擎，无法实际启动容器；完成 Compose 配置校验、MySQL 脚本导入、H2 等效环境验收和 GitHub Actions 工作流，不虚构本机运行结果。",
+        "**Docker 验证边界。**本机 Windows 缺少 WSL2，Docker Desktop 尚未启动引擎；GitHub Actions 已在真实 Docker 环境完成 MySQL、后端、前端的 Compose 构建、启动和 HTTP 冒烟验证。",
     ])
     r.p("**五、核验与结果。**后端 13 个测试全部通过；MySQL 8.0.46 导入建表和测试数据成功；前端 vue-tsc --noEmit 无错误、vite build 成功；2026-12-23 用 Edge 重新完成管理员 10 条路由巡检与专业新建/删除、教师补录 12 个空成绩项并保存提交、教务搜索并审核通过发布、学生成绩单查看和移动端 390×844 检查，console error 为 0，移动端页面 scrollWidth 与窗口宽度均为 390。")
     r.p("**六、人工核验与责任。**开发者负责确认课程与模板要求、核对封面个人信息（姓名、学号、班级、指导教师）、审阅业务规则与源码、确认测试数据和截图一致，并在答辩中解释系统设计与实现。AI 生成内容经本地核验后使用，AI 不替代学术判断；详细 Markdown 版本为 文档/AI使用说明与开发过程记录.md，随提交材料一并提供。")
