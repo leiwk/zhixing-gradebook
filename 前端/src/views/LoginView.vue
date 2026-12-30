@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Lock, User } from '@element-plus/icons-vue'
@@ -11,26 +11,37 @@ const router = useRouter()
 const auth = useAuthStore()
 const formRef = ref<FormInstance>()
 const loading = ref(false)
-const remembered = localStorage.getItem('zhixing_remember') || ''
-const form = reactive({
-  username: remembered,
-  password: '',
-})
-const remember = ref(Boolean(remembered))
+
+type RoleKey = 'ADMIN' | 'ACADEMIC' | 'TEACHER' | 'STUDENT'
+interface DemoAccount {
+  key: RoleKey
+  tab: string
+  role: string
+  caption: string
+  username: string
+  password: string
+}
 
 const rules: FormRules = {
   username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 }
 
-const demos = [
-  { role: '系统管理员', caption: '基础数据与系统管理', username: 'admin', password: 'Admin@123' },
-  { role: '教务人员', caption: '教学班与成绩审核', username: 'jwc', password: 'Jwc@123' },
-  { role: '授课教师', caption: '成绩录入与提交', username: 'T2005', password: 'Teacher@123' },
-  { role: '学生', caption: '成绩查询与课表', username: '2025010101', password: 'Student@123' },
+const demos: DemoAccount[] = [
+  { key: 'ADMIN', tab: '管理员', role: '系统管理员', caption: '基础数据与系统管理', username: 'admin', password: 'Admin@123' },
+  { key: 'ACADEMIC', tab: '教务人员', role: '教务人员', caption: '教学班与成绩审核', username: 'jwc', password: 'Jwc@123' },
+  { key: 'TEACHER', tab: '授课教师', role: '授课教师', caption: '成绩录入与提交', username: 'T2005', password: 'Teacher@123' },
+  { key: 'STUDENT', tab: '学生', role: '学生', caption: '成绩查询与课表', username: '2025010101', password: 'Student@123' },
 ]
+const activeRole = ref<RoleKey>('ADMIN')
+const activeDemo = computed(() => demos.find((demo) => demo.key === activeRole.value) || demos[0])
+const form = reactive({
+  username: demos[0].username,
+  password: demos[0].password,
+})
 
-function fillDemo(demo: typeof demos[number]) {
+function selectDemo(demo: DemoAccount) {
+  activeRole.value = demo.key
   form.username = demo.username
   form.password = demo.password
   nextTick(() => formRef.value?.clearValidate())
@@ -43,11 +54,6 @@ async function submit() {
   loading.value = true
   try {
     await auth.login(form.username.trim(), form.password)
-    if (remember.value) {
-      localStorage.setItem('zhixing_remember', form.username.trim())
-    } else {
-      localStorage.removeItem('zhixing_remember')
-    }
     const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
       ? route.query.redirect
       : '/dashboard'
@@ -89,8 +95,22 @@ async function submit() {
           <span class="intro-logo">成</span>
           <div><strong>大学成绩管理系统</strong><small>江西理工大学工业软件学院</small></div>
         </div>
+        <div class="role-tabs" role="tablist" aria-label="登录身份">
+          <button
+            v-for="demo in demos"
+            :key="demo.key"
+            type="button"
+            role="tab"
+            class="role-tab"
+            :class="{ active: activeRole === demo.key }"
+            :aria-selected="activeRole === demo.key"
+            @click="selectDemo(demo)"
+          >
+            {{ demo.tab }}
+          </button>
+        </div>
         <h2>账号登录</h2>
-        <p class="login-tip">请输入账号和密码，登录后系统将根据账号角色显示对应功能。</p>
+        <p class="login-tip">点击上方身份可切换对应的登录账号，账号和密码会自动填入；登录后按角色进入对应页面。</p>
 
         <div v-if="route.query.expired" class="login-expired">
           登录状态已失效，请重新登录。
@@ -111,10 +131,7 @@ async function submit() {
               @keyup.enter="submit"
             />
           </el-form-item>
-          <div class="login-options">
-            <el-checkbox v-model="remember">记住账号</el-checkbox>
-            <span>演示账号密码见下方</span>
-          </div>
+          <div class="login-session-note">每次打开或刷新页面都需要重新登录，登录状态不会长期保存。</div>
           <el-button class="login-submit" type="primary" size="large" :loading="loading" native-type="submit">
             登录
           </el-button>
@@ -122,18 +139,16 @@ async function submit() {
 
         <div class="demo-section">
           <div class="demo-title">
-            <span>演示账号</span>
-            <small>点击“填入”可自动填写账号和密码</small>
+            <span>当前身份的演示账号</span>
+            <small>切换上方身份可自动切换账号</small>
           </div>
-          <div class="demo-grid">
-            <div v-for="demo in demos" :key="demo.username" class="demo-card">
-              <div class="demo-copy">
-                <strong>{{ demo.role }}</strong>
-                <small>{{ demo.caption }}</small>
-                <span>{{ demo.username }} / {{ demo.password }}</span>
-              </div>
-              <button type="button" class="fill-btn" @click="fillDemo(demo)">填入</button>
+          <div class="demo-card">
+            <div class="demo-copy">
+              <strong>{{ activeDemo.role }}</strong>
+              <small>{{ activeDemo.caption }}</small>
+              <span>{{ activeDemo.username }} / {{ activeDemo.password }}</span>
             </div>
+            <button type="button" class="fill-btn" @click="selectDemo(activeDemo)">填入</button>
           </div>
         </div>
 
@@ -306,13 +321,56 @@ async function submit() {
   border-radius: 6px;
 }
 
-.login-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: -3px 0 17px;
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 -4px 22px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.role-tab {
+  position: relative;
+  padding: 2px 4px 12px;
+  border: none;
+  background: transparent;
+  color: #7c8799;
+  font-family: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.role-tab:hover {
+  color: #374151;
+}
+
+.role-tab.active {
+  color: #d46211;
+  font-weight: 600;
+}
+
+.role-tab.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: #d46211;
+  content: "";
+}
+
+.role-tab:focus-visible {
+  outline: 2px solid #d46211;
+  outline-offset: 2px;
+}
+
+.login-session-note {
+  margin: -3px 0 15px;
   color: #8a94a6;
   font-size: 12px;
+  line-height: 1.6;
 }
 
 .login-submit {
@@ -356,8 +414,9 @@ async function submit() {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  width: 100%;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 10px 12px;
   border: 1px solid #e4e7ed;
   border-radius: 6px;
   background: #fafbfd;
