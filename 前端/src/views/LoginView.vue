@@ -110,7 +110,6 @@ async function submit() {
           </button>
         </div>
         <h2>账号登录</h2>
-        <p class="login-tip">点击上方身份可切换对应的登录账号，账号和密码会自动填入；登录后按角色进入对应页面。</p>
 
         <div v-if="route.query.expired" class="login-expired">
           登录状态已失效，请重新登录。
@@ -131,7 +130,6 @@ async function submit() {
               @keyup.enter="submit"
             />
           </el-form-item>
-          <div class="login-session-note">每次打开或刷新页面都需要重新登录，登录状态不会长期保存。</div>
           <el-button class="login-submit" type="primary" size="large" :loading="loading" native-type="submit">
             登录
           </el-button>
@@ -286,16 +284,10 @@ async function submit() {
 
 .login-form-panel h2 {
   margin: 0;
+  margin-bottom: 20px;
   color: #1f2937;
   font-size: 22px;
   font-weight: 600;
-}
-
-.login-tip {
-  margin: 8px 0 22px;
-  color: #8a94a6;
-  font-size: 12.5px;
-  line-height: 1.6;
 }
 
 .login-expired {
@@ -364,13 +356,6 @@ async function submit() {
 .role-tab:focus-visible {
   outline: 2px solid #d46211;
   outline-offset: 2px;
-}
-
-.login-session-note {
-  margin: -3px 0 15px;
-  color: #8a94a6;
-  font-size: 12px;
-  line-height: 1.6;
 }
 
 .login-submit {
